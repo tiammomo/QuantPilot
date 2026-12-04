@@ -320,19 +320,21 @@ async function readTextEntryFromPackage(
   const chunks: Buffer[] = [];
   await tar.t({
     file: packagePath,
-    onentry: (entry) => {
+    onEntry: async (entry) => {
       const normalized = entry.path.replace(/^(?:\.\/)+/, '').replace(/\/$/, '');
       if (normalized !== entryPath || entry.type !== 'File') return;
       found = true;
-      entry.on('data', (chunk: Buffer | string) => {
-        const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-        totalBytes += buffer.byteLength;
-        if (totalBytes > 4 * 1024 * 1024) {
-          tooLarge = true;
-          return;
-        }
-        chunks.push(buffer);
-      });
+      if (entry.size > 4 * 1024 * 1024) {
+        tooLarge = true;
+        return;
+      }
+      const buffer = Buffer.from(await entry.bytes());
+      totalBytes += buffer.byteLength;
+      if (totalBytes > 4 * 1024 * 1024) {
+        tooLarge = true;
+        return;
+      }
+      chunks.push(buffer);
     },
   });
   if (!found) throw new Error(`${label} 不存在或不是普通文件`);
@@ -624,7 +626,7 @@ async function assertSafePackageEntries(
   let validationError: Error | null = null;
   await tar.t({
     file: packagePath,
-    onentry: (entry) => {
+    onEntry: async (entry) => {
       if (validationError) return;
       const normalized = entry.path.replace(/^(?:\.\/)+/, '');
       const canonical = normalized.replace(/\/$/, '');
@@ -661,6 +663,7 @@ async function assertSafePackageEntries(
         totalBytes += entry.size;
         if (totalBytes > MAX_PACKAGE_TOTAL_BYTES) {
           validationError = new Error(`PI Agent Skill ${skillId} 安装包展开后超过 50MB。`);
+          return;
         }
         const relativePath = canonical.slice(prefix.length);
         if (!relativePath) {
@@ -673,11 +676,8 @@ async function assertSafePackageEntries(
           );
           return;
         }
-        const chunks: Buffer[] = [];
-        entry.on('data', (chunk: Buffer | string) => {
-          chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-        });
-        entry.on('end', () => files.set(relativePath, Buffer.concat(chunks)));
+        const buffer = Buffer.from(await entry.bytes());
+        files.set(relativePath, buffer);
       }
     },
   });

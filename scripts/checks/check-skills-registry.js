@@ -297,10 +297,9 @@ function hashPackagedSkillSource(packagePath, skillId) {
   let entryCount = 0;
   let totalBytes = 0;
   try {
-    tar.t({
+    tar.listSync({
       file: packagePath,
-      sync: true,
-      onentry(entry) {
+      onEntry(entry) {
         entryCount += 1;
         if (entryCount > 500) fail(`package ${skillId} contains too many entries`);
         const normalized = entry.path.replace(/^(?:\.\/)+/, '').replace(/\/$/, '');
@@ -328,16 +327,12 @@ function hashPackagedSkillSource(packagePath, skillId) {
         if (!Number.isSafeInteger(entry.size) || entry.size < 0 || entry.size > 10 * 1024 * 1024) {
           fail(`package ${skillId} contains a file with an invalid expanded size: ${relativePath}`);
         }
-        const chunks = [];
-        entry.on('data', (chunk) => {
-          const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-          totalBytes += buffer.byteLength;
-          if (totalBytes > 50 * 1024 * 1024) {
-            fail(`package ${skillId} exceeds expanded size limits`);
-          }
-          chunks.push(buffer);
-        });
-        entry.on('end', () => files.set(relativePath, Buffer.concat(chunks)));
+        const buffer = Buffer.from(entry.bytes());
+        totalBytes += buffer.byteLength;
+        if (totalBytes > 50 * 1024 * 1024) {
+          fail(`package ${skillId} exceeds expanded size limits`);
+        }
+        files.set(relativePath, buffer);
       },
     });
   } catch (error) {
