@@ -4,7 +4,14 @@ from decimal import Decimal
 
 import pytest
 
-from quantpilot_market_data.backtest import build_strategy_backtest
+from quantpilot_market_data.backtest import (
+    _annualized_return_pct,
+    _decimal_param,
+    _int_param,
+    _rsi,
+    build_ma_crossover_backtest,
+    build_strategy_backtest,
+)
 from quantpilot_market_data.contracts.quotes import KlineBar, KlineResponse
 
 
@@ -123,3 +130,168 @@ def test_skill_market_validator_accepts_nullable_backend_fields() -> None:
     )
     assert checked.returncode == 0, checked.stdout + checked.stderr
     assert json.loads(checked.stdout)["ok"] is True
+
+
+def test_annualized_return_pct_guards_overflow_and_non_finite_values() -> None:
+    assert _annualized_return_pct(Decimal("1000"), 2) is None
+    assert _annualized_return_pct(Decimal("1e200"), 2) is None
+    assert _annualized_return_pct(Decimal("NaN"), 10) is None
+    assert _annualized_return_pct(Decimal("Infinity"), 10) is None
+    assert _annualized_return_pct(Decimal("0"), 10) is None
+    assert _annualized_return_pct(Decimal("-1"), 10) is None
+    assert _annualized_return_pct(Decimal("1.1"), 1) is None
+
+    normal = _annualized_return_pct(Decimal("1.1"), 253)
+    assert normal is not None
+    assert abs(normal - Decimal("10")) < Decimal("0.0001")
+
+
+@pytest.mark.parametrize("bad_value", ["NaN", "nan", "Infinity", "-Infinity", float("nan")])
+def test_non_finite_strategy_params_raise_value_error(bad_value: str | float) -> None:
+    with pytest.raises(ValueError, match="有限数值"):
+        _decimal_param({"entry_rsi": bad_value}, "entry_rsi", 35, minimum=5, maximum=60)
+
+    with pytest.raises(ValueError, match="有限数值"):
+        _int_param({"fast_window": bad_value}, "fast_window", 20, minimum=2, maximum=120)
+
+    with pytest.raises(ValueError, match="有限数值"):
+        build_strategy_backtest(
+            sample_kline(),
+            strategy_id="rsi_reversion",
+            parameters={"entry_rsi": bad_value},
+        )
+
+    with pytest.raises(ValueError, match="有限数值"):
+        build_strategy_backtest(
+            sample_kline(),
+            strategy_id="ma_crossover",
+            parameters={"fast_window": bad_value, "slow_window": 30},
+        )
+
+
+def test_flat_price_rsi_returns_neutral_50() -> None:
+    flat_closes: list[Decimal | None] = [Decimal("12.34")] * 20
+    assert _rsi(flat_closes, 19, 14) == Decimal("50")
+
+
+def test_transaction_fees_reduce_daily_returns_sharpe_and_trade_return_pct() -> None:
+    # Deterministic series that triggers a clean MA(2)/MA(4) entry and exit.
+    prices = [
+        Decimal("10"),
+        Decimal("10"),
+        Decimal("10"),
+        Decimal("10"),
+        Decimal("9"),
+        Decimal("9"),
+        Decimal("12"),  # golden cross entry
+        Decimal("14"),
+        Decimal("15"),
+        Decimal("13"),
+        Decimal("11"),  # death cross exit
+        Decimal("10"),
+    ]
+    kline = KlineResponse(
+        symbol="600519",
+        name="Fixture",
+        secid="1.600519",
+        asset_type="stock",
+        market="SH",
+        source="fixture",
+        period="daily",
+        adjustment="qfq",
+        bars=[
+            KlineBar(
+                date=f"2025-01-{idx + 1:02d}",
+                open=price,
+                high=price,
+                low=price,
+                close=price,
+                volume=100_000,
+                amount=price * Decimal("100000"),
+            )
+            for idx, price in enumerate(prices)
+        ],
+        fetched_at="2026-05-29T00:00:00Z",
+    )
+
+    zero_fee = build_ma_crossover_backtest(kline, fast_window=2, slow_window=4, fee_bps=0)
+    with_fee = build_ma_crossover_backtest(kline, fast_window=2, slow_window=4, fee_bps=50)
+
+    assert len(zero_fee.trades) >= 1
+    assert len(with_fee.trades) == len(zero_fee.trades)
+    closed_zero = [trade for trade in zero_fee.trades if trade.status == "closed"]
+    closed_fee = [trade for trade in with_fee.trades if trade.status == "closed"]
+    assert len(closed_fee) == 1
+
+    trade_zero = closed_zero[0]
+    trade_fee = closed_fee[0]
+    assert trade_zero.return_pct is not None
+    assert trade_fee.return_pct is not None
+    assert trade_fee.return_pct < trade_zero.return_pct
+
+    # Exact net round-trip return: (exit / entry) * (1 - fee_rate)^2 - 1
+    fee_rate = Decimal("50") / Decimal("10000")
+    assert trade_fee.exit_price is not None
+    expected_net = (
+        (trade_fee.exit_price / trade_fee.entry_price) * ((Decimal("1") - fee_rate) ** 2)
+        - Decimal("1")
+    ) * Decimal("100")
+    assert abs(trade_fee.return_pct - expected_net) < Decimal("0.0002")
+
+    # Entry bar strategy return reflects entry fee (-0.5000%) rather than 0%.
+    entry_point = next(
+        point for point in with_fee.equity_curve if point.date == trade_fee.entry_date
+    )
+    assert entry_point.strategy_return_pct == Decimal("-0.5000")
+
+    # Sharpe and final equity are strictly reduced by fees.
+    assert with_fee.summary.final_equity < zero_fee.summary.final_equity
+    assert with_fee.summary.sharpe is not None
+    assert zero_fee.summary.sharpe is not None
+    assert with_fee.summary.sharpe < zero_fee.summary.sharpe
+    assert with_fee.summary.volatility_annualized_pct != zero_fee.summary.volatility_annualized_pct
+
+
+def test_holding_days_uses_entry_index_safely_on_duplicate_dates() -> None:
+    prices = [
+        Decimal("10"),
+        Decimal("10"),
+        Decimal("10"),
+        Decimal("10"),
+        Decimal("9"),
+        Decimal("9"),
+        Decimal("12"),  # entry at index 6
+        Decimal("14"),
+        Decimal("15"),
+        Decimal("13"),
+        Decimal("11"),  # exit at index 10 -> holding_days == 4
+        Decimal("10"),
+    ]
+    kline = KlineResponse(
+        symbol="600519",
+        name="Fixture",
+        secid="1.600519",
+        asset_type="stock",
+        market="SH",
+        source="fixture",
+        period="daily",
+        adjustment="qfq",
+        bars=[
+            KlineBar(
+                date="2025-01-01",
+                open=price,
+                high=price,
+                low=price,
+                close=price,
+                volume=100_000,
+                amount=price * Decimal("100000"),
+            )
+            for price in prices
+        ],
+        fetched_at="2026-05-29T00:00:00Z",
+    )
+
+    result = build_ma_crossover_backtest(kline, fast_window=2, slow_window=4, fee_bps=5)
+    closed = [trade for trade in result.trades if trade.status == "closed"]
+    assert len(closed) == 1
+    assert closed[0].holding_days == 4

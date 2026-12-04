@@ -49,7 +49,7 @@ describe('project artifact file policy', () => {
     });
   });
 
-  it('continues serving non-sensitive generated artifacts', async () => {
+  it('continues serving non-sensitive generated artifacts with security headers', async () => {
     const response = await GET(
       new NextRequest('http://localhost/api/projects/project-1/artifact?path=preview.png'),
       context,
@@ -57,6 +57,9 @@ describe('project artifact file policy', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toBe('image/png');
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(response.headers.get('content-security-policy')).toBe("default-src 'none'; sandbox");
+    expect(response.headers.get('cache-control')).toBe('no-store');
     expect(Buffer.from(await response.arrayBuffer())).toEqual(Buffer.from([1, 2, 3]));
   });
 
@@ -67,5 +70,48 @@ describe('project artifact file policy', () => {
     );
 
     expect(response.status).toBe(404);
+  });
+
+  it('returns 404 on path traversal attempts', async () => {
+    const response = await GET(
+      new NextRequest('http://localhost/api/projects/project-1/artifact?path=../../etc/passwd'),
+      context,
+    );
+
+    expect(response.status).toBe(404);
+  });
+
+  it('returns 413 when an artifact exceeds the 16MB size limit', async () => {
+    const largePath = path.join(workspace, 'oversized.png');
+    const handle = await fs.open(largePath, 'w');
+    try {
+      await handle.truncate(16 * 1024 * 1024 + 1);
+    } finally {
+      await handle.close();
+    }
+
+    const response = await GET(
+      new NextRequest('http://localhost/api/projects/project-1/artifact?path=oversized.png'),
+      context,
+    );
+
+    expect(response.status).toBe(413);
+  });
+
+  it('does not leak internal error details on 500 responses', async () => {
+    mocks.getProjectById.mockRejectedValueOnce(new Error('INTERNAL_DB_SECRET_DETAIL'));
+
+    const response = await GET(
+      new NextRequest('http://localhost/api/projects/project-1/artifact?path=preview.png'),
+      context,
+    );
+
+    expect(response.status).toBe(500);
+    const body = await response.json();
+    expect(body).toEqual({
+      success: false,
+      error: 'Failed to read project artifact',
+    });
+    expect(JSON.stringify(body)).not.toContain('INTERNAL_DB_SECRET_DETAIL');
   });
 });

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Query, Request
 
 from quantpilot_market_data.cache import MarketDataCache
 from quantpilot_market_data.contracts.analysis import BacktestResponse
@@ -30,7 +30,7 @@ def create_backtest_router(
         slow_window: int = 60,
         period: KlinePeriod = "daily",
         adjustment: Adjustment = "qfq",
-        limit: int = 250,
+        limit: int = Query(default=250, ge=1, le=5000),
         end: str = "20500101",
         start: str | None = None,
         initial_cash: Decimal = Decimal("1"),
@@ -64,7 +64,7 @@ def create_backtest_router(
         symbol: str,
         period: KlinePeriod = "daily",
         adjustment: Adjustment = "qfq",
-        limit: int = 1000,
+        limit: int = Query(default=1000, ge=1, le=5000),
         end: str = "20500101",
         start: str | None = None,
         initial_cash: Decimal = Decimal("1"),

@@ -19,6 +19,7 @@ const PROJECTS_DIR = process.env.PROJECTS_DIR || './data/projects';
 const PROJECTS_DIR_ABSOLUTE = path.isAbsolute(PROJECTS_DIR)
   ? PROJECTS_DIR
   : path.resolve(/*turbopackIgnore: true*/ process.cwd(), PROJECTS_DIR);
+const MAX_ARTIFACT_BYTES = 16 * 1024 * 1024;
 
 function contentType(filePath: string) {
   const extension = path.extname(filePath).toLowerCase();
@@ -42,7 +43,7 @@ function resolveSafeArtifactPath(projectPath: string, relativePath: string) {
   const normalizedRelativePath = relativePath.replace(/\\/g, '/').replace(/^\/+/, '');
   const resolved = path.resolve(root, normalizedRelativePath);
   if (resolved !== root && !resolved.startsWith(root + path.sep)) {
-    throw new Error('Path traversal is not allowed');
+    throw new FileBrowserError('Artifact not found', 404);
   }
   return resolved;
 }
@@ -87,12 +88,30 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
     if (!stat?.isFile()) {
       return NextResponse.json({ success: false, error: 'Artifact not found' }, { status: 404 });
     }
+    if (stat.size > MAX_ARTIFACT_BYTES) {
+      return NextResponse.json(
+        { success: false, error: 'Artifact exceeds maximum allowed size' },
+        { status: 413 },
+      );
+    }
 
     const canonicalArtifactPath = await resolveCanonicalArtifactPath(projectPath, absolutePath);
+    const canonicalStat = await fs.stat(canonicalArtifactPath).catch(() => null);
+    if (!canonicalStat?.isFile()) {
+      return NextResponse.json({ success: false, error: 'Artifact not found' }, { status: 404 });
+    }
+    if (canonicalStat.size > MAX_ARTIFACT_BYTES) {
+      return NextResponse.json(
+        { success: false, error: 'Artifact exceeds maximum allowed size' },
+        { status: 413 },
+      );
+    }
     const body = await fs.readFile(canonicalArtifactPath);
     const response = new NextResponse(body as unknown as BodyInit);
     response.headers.set('Content-Type', contentType(absolutePath));
     response.headers.set('Cache-Control', 'no-store');
+    response.headers.set('X-Content-Type-Options', 'nosniff');
+    response.headers.set('Content-Security-Policy', "default-src 'none'; sandbox");
     return response;
   } catch (error) {
     if (error instanceof AuthorizationError) return authErrorResponse(error);
@@ -107,7 +126,6 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
       {
         success: false,
         error: 'Failed to read project artifact',
-        message: error instanceof Error ? error.message : 'Unknown error',
       },
       { status: 500 },
     );

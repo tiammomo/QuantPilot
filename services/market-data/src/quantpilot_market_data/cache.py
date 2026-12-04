@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
 import os
+import time
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -193,12 +195,14 @@ class RedisJsonCache:
         url: str | None = None,
         namespace: str | None = None,
         enabled: bool | None = None,
+        cooldown_seconds: float = 30.0,
     ) -> None:
         self.url = url if url is not None else os.getenv("REDIS_URL", "").strip()
         self.namespace = namespace or os.getenv("REDIS_NAMESPACE", "quantpilot")
         self.enabled = redis_enabled_from_env() if enabled is None else enabled
+        self.cooldown_seconds = max(0.0, float(cooldown_seconds))
         self._client: redis.Redis | None = None
-        self._available = True
+        self._retry_after: float = 0.0
 
     @property
     def configured(self) -> bool:
@@ -206,7 +210,10 @@ class RedisJsonCache:
 
     @property
     def available(self) -> bool:
-        return self.enabled and self.configured and self._available
+        return self.enabled and self.configured and time.monotonic() >= self._retry_after
+
+    def _mark_unavailable(self) -> None:
+        self._retry_after = time.monotonic() + self.cooldown_seconds
 
     def key(self, cache_key: str) -> str:
         if cache_key.startswith(f"{self.namespace}:"):
@@ -219,8 +226,9 @@ class RedisJsonCache:
         client = self._get_client()
         try:
             raw = await client.get(self.key(cache_key))
+            self._retry_after = 0.0
         except RedisError:
-            self._available = False
+            self._mark_unavailable()
             return None
         if raw is None:
             return None
@@ -233,16 +241,21 @@ class RedisJsonCache:
     async def write(self, cache_key: str, *, ttl_seconds: int, payload: dict[str, Any]) -> bool:
         if not self.available or ttl_seconds <= 0:
             return False
+        try:
+            encoded = json.dumps(payload, ensure_ascii=False, default=str, separators=(",", ":"))
+        except TypeError:
+            return False
         client = self._get_client()
         try:
             await client.set(
                 self.key(cache_key),
-                json.dumps(payload, ensure_ascii=False, default=str, separators=(",", ":")),
+                encoded,
                 ex=ttl_seconds,
             )
+            self._retry_after = 0.0
             return True
-        except (TypeError, RedisError):
-            self._available = False
+        except RedisError:
+            self._mark_unavailable()
             return False
 
     async def delete(self, cache_key: str) -> None:
@@ -250,25 +263,38 @@ class RedisJsonCache:
             return
         try:
             await self._get_client().delete(self.key(cache_key))
+            self._retry_after = 0.0
         except RedisError:
-            self._available = False
+            self._mark_unavailable()
 
     async def ping(self) -> bool:
         if not self.enabled or not self.configured:
             return False
         try:
             await self._get_client().ping()
-            self._available = True
+            self._retry_after = 0.0
             return True
         except RedisError:
-            self._available = False
+            self._mark_unavailable()
             return False
 
     async def close(self) -> None:
-        if self._client is None:
+        client = self._client
+        if client is None:
             return
-        await self._client.aclose()
         self._client = None
+        try:
+            aclose = getattr(client, "aclose", None)
+            if callable(aclose):
+                await aclose()
+            else:
+                close = getattr(client, "close", None)
+                if callable(close):
+                    result = close()
+                    if inspect.isawaitable(result):
+                        await result
+        except (RedisError, OSError):
+            return
 
     def _get_client(self) -> redis.Redis:
         if self._client is None:

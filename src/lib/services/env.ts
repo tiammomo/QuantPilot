@@ -221,8 +221,13 @@ export async function syncDbToEnvFile(projectId: string): Promise<number> {
         if (value === undefined || value === null) {
           return `${key}=`;
         }
-        if (/[ \t#"$']/u.test(value)) {
-          return `${key}="${value.replace(/"/g, '\\"')}"`;
+        if (/[ \t#"$'\\\r\n]/u.test(value)) {
+          const escaped = value
+            .replace(/\\/g, '\\\\')
+            .replace(/"/g, '\\"')
+            .replace(/\r/g, '\\r')
+            .replace(/\n/g, '\\n');
+          return `${key}="${escaped}"`;
         }
         return `${key}=${value}`;
       })
@@ -245,7 +250,13 @@ function parseEnvFile(contents: string): Record<string, string> {
     if (!match) continue;
     const [, key, rawValue] = match;
     let value = rawValue;
-    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+    if (value.startsWith('"') && value.endsWith('"') && value.length >= 2) {
+      value = value
+        .slice(1, -1)
+        .replace(/\\([\\"rn])/g, (_match, char: string) =>
+          char === 'n' ? '\n' : char === 'r' ? '\r' : char,
+        );
+    } else if (value.startsWith("'") && value.endsWith("'") && value.length >= 2) {
       value = value.slice(1, -1);
     }
     result[key] = value;
@@ -348,11 +359,13 @@ export async function detectEnvConflicts(projectId: string) {
     conflict_type: 'file_only' | 'db_only' | 'value_mismatch';
   }> = [];
 
+  const dbVarByKey = new Map(dbVars.map((envVar) => [envVar.key, envVar]));
   const keys = new Set([...Object.keys(fileVars), ...dbVars.map((envVar) => envVar.key)]);
 
   for (const key of keys) {
     const fileValue = fileVars[key];
-    const dbValue = dbVars.find((envVar) => envVar.key === key)?.value;
+    const dbVar = dbVarByKey.get(key);
+    const dbValue = dbVar?.value;
 
     if (fileValue === dbValue) {
       continue;
@@ -367,10 +380,11 @@ export async function detectEnvConflicts(projectId: string) {
       conflictType = 'value_mismatch';
     }
 
+    const shouldMask = dbVar ? dbVar.isSecret !== false : true;
     conflicts.push({
       key,
-      file_value: fileValue,
-      db_value: dbValue,
+      file_value: fileValue !== undefined ? (shouldMask ? maskEnvValue(fileValue) : fileValue) : undefined,
+      db_value: dbValue !== undefined ? (shouldMask ? maskEnvValue(dbValue) : dbValue) : undefined,
       conflict_type: conflictType,
     });
   }

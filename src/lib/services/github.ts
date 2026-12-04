@@ -84,7 +84,10 @@ export async function checkRepositoryAvailability(repoName: string) {
 
   const user = await getGithubUser();
   try {
-    await githubFetch(token, `/repos/${user.login}/${repoName}`);
+    await githubFetch(
+      token,
+      `/repos/${encodeURIComponent(user.login)}/${encodeURIComponent(repoName)}`,
+    );
     return { exists: true, username: user.login };
   } catch (error) {
     if (error instanceof GitHubError && error.status === 404) {
@@ -142,7 +145,10 @@ export async function getGithubRepositoryDetails(owner: string, repo: string): P
   }
 
   try {
-    const data = (await githubFetch(token, `/repos/${owner}/${repo}`)) as any;
+    const data = (await githubFetch(
+      token,
+      `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`,
+    )) as any;
     if (!data || typeof data.id !== 'number') {
       throw new GitHubError('GitHub repository not found', 404);
     }
@@ -247,8 +253,19 @@ export async function pushProjectToGitHub(projectId: string) {
       return;
     }
 
-    const authenticatedUrl = String(data.clone_url).replace('https://', `https://${data.owner}:${token}@`);
-    pushToRemote(repoPath, 'origin', data.default_branch || 'main', authenticatedUrl);
+    const rawCloneUrl = String(data.clone_url);
+    let cleanCloneUrl = rawCloneUrl;
+    try {
+      const parsedUrl = new URL(rawCloneUrl);
+      if (parsedUrl.protocol === 'https:' && parsedUrl.hostname === 'github.com') {
+        parsedUrl.username = '';
+        parsedUrl.password = '';
+        cleanCloneUrl = parsedUrl.toString();
+      }
+    } catch {
+      // Keep rawCloneUrl if it is not a standard URL
+    }
+    pushToRemote(repoPath, 'origin', data.default_branch || 'main', cleanCloneUrl, { token });
 
     await updateProjectServiceData(projectId, 'github', {
       last_pushed_at: new Date().toISOString(),

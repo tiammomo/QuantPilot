@@ -2,10 +2,19 @@ import fs from 'fs';
 import path from 'path';
 import { spawnSync } from 'child_process';
 
-class GitError extends Error {
-  constructor(message: string, readonly output?: string) {
-    super(message);
+export function redactGitSecrets(text: string): string {
+  return text
+    .replace(/https?:\/\/[^@\s]+@/gi, 'https://***@')
+    .replace(/AUTHORIZATION:\s*\S+\s+\S+/gi, 'AUTHORIZATION: [REDACTED]');
+}
+
+export class GitError extends Error {
+  readonly output?: string;
+
+  constructor(message: string, output?: string) {
+    super(redactGitSecrets(message));
     this.name = 'GitError';
+    this.output = output !== undefined ? redactGitSecrets(output) : undefined;
   }
 }
 
@@ -73,12 +82,13 @@ function ensureGitignore(repoPath: string) {
   fs.writeFileSync(gitignorePath, nextContents, 'utf8');
 }
 
-function runGit(args: string[], cwd: string): string {
+function runGit(args: string[], cwd: string, extraEnv?: Record<string, string | undefined>): string {
   const result = spawnSync('git', args, {
     cwd,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
     maxBuffer: 1024 * 1024 * 20, // allow larger git output before hitting ENOBUFS
+    env: extraEnv ? { ...process.env, ...extraEnv } : process.env,
   });
 
   if (result.error) {
@@ -160,22 +170,46 @@ export function commitAll(repoPath: string, message: string) {
   }
 }
 
+export interface PushToRemoteOptions {
+  token?: string;
+  force?: boolean;
+}
+
 export function pushToRemote(
   repoPath: string,
   remoteName = 'origin',
   branch = 'main',
   remoteUrl?: string,
+  options?: PushToRemoteOptions,
 ) {
   const remote = remoteUrl || remoteName;
-  try {
-    runGit(['push', '-u', remote, branch], repoPath);
-  } catch (error) {
-    if (error instanceof GitError) {
-      runGit(['push', '-u', '--force', remote, branch], repoPath);
-    } else {
-      throw error;
+  const args = ['push', '-u'];
+  if (options?.force) {
+    args.push('--force-with-lease');
+  }
+  args.push(remote, branch);
+
+  let extraEnv: Record<string, string | undefined> | undefined;
+  if (options?.token) {
+    let targetUrl = remoteUrl ?? '';
+    if (!targetUrl) {
+      try {
+        targetUrl = runGit(['remote', 'get-url', remoteName], repoPath);
+      } catch {
+        targetUrl = '';
+      }
+    }
+    if (targetUrl.startsWith('https://github.com/')) {
+      const basicAuth = Buffer.from(`x-access-token:${options.token}`, 'utf8').toString('base64');
+      extraEnv = {
+        GIT_CONFIG_COUNT: '1',
+        GIT_CONFIG_KEY_0: 'http.https://github.com/.extraheader',
+        GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${basicAuth}`,
+      };
     }
   }
+
+  runGit(args, repoPath, extraEnv);
 }
 
 export function ensureGitRepository(repoPath: string) {

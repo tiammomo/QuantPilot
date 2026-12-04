@@ -367,10 +367,14 @@ export async function withPiAgentWorkspaceResourceLock<T>(
     256
   );
   const metadata = options.metadata
-    ? Object.fromEntries(Object.entries(options.metadata).map(([key, value]) => [
-        key,
-        boundedOwnerValue(value, `workspace resource lock metadata.${key}`),
-      ]))
+    ? Object.fromEntries(
+        Object.entries(options.metadata)
+          .filter((entry): entry is [string, string] => entry[1] !== undefined)
+          .map(([key, value]) => [
+            key,
+            boundedOwnerValue(value, `workspace resource lock metadata.${key}`),
+          ]),
+      )
     : {};
   const canonicalRoot = await fs.realpath(path.resolve(workspaceRoot));
   if (!(await fs.stat(canonicalRoot)).isDirectory()) {

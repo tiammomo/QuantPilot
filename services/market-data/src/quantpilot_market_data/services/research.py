@@ -31,6 +31,8 @@ from quantpilot_market_data.repositories.research import (
     add_securities_to_universe,
     add_security_to_universe,
     clean_research_universe_tradable_members,
+    close_screener_redis_cache,
+    close_sector_flow_redis_cache,
     get_local_kline,
     get_market_data_coverage_page,
     list_research_universe_members_page,
@@ -39,6 +41,13 @@ from quantpilot_market_data.repositories.research import (
     list_sector_capital_flow,
     screen_a_share_short_term_candidates,
 )
+
+
+async def close_research_redis_caches() -> None:
+    try:
+        await close_screener_redis_cache()
+    finally:
+        await close_sector_flow_redis_cache()
 
 
 async def get_research_universes() -> ResearchUniverseResponse:

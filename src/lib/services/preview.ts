@@ -1776,11 +1776,23 @@ export class PreviewManager {
       env.QUANTPILOT_SANDBOX_PREVIEW_PORT = String(effectivePort);
       env.QUANTPILOT_SANDBOX_MARKET_SOCKET = marketSocketPath;
       env.QUANTPILOT_SANDBOX_MARKET_PORT = '8000';
-      previewProcess.networkProxy = await startPreviewNetworkProxy(
-        effectivePort,
-        previewSocketPath,
-      );
-      previewProcess.marketProxy = await startMarketNetworkProxy(marketSocketPath);
+      try {
+        previewProcess.networkProxy = await startPreviewNetworkProxy(
+          effectivePort,
+          previewSocketPath,
+        );
+        previewProcess.marketProxy = await startMarketNetworkProxy(marketSocketPath);
+      } catch (error) {
+        await Promise.all([
+          closePreviewNetworkProxy(previewProcess.networkProxy),
+          closePreviewNetworkProxy(previewProcess.marketProxy),
+        ]);
+        previewProcess.networkProxy = null;
+        previewProcess.marketProxy = null;
+        await fs.rm(runtimeDirectory, { recursive: true, force: true }).catch(() => undefined);
+        previewProcess.runtimeDirectory = null;
+        throw error;
+      }
     }
     this.processes.set(projectId, previewProcess);
     this.assertStartActive(projectId, operation);

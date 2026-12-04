@@ -206,4 +206,34 @@ describe('PI Agent workspace resource lock', () => {
     await expect(fs.stat(path.join(workspace, PI_AGENT_WORKSPACE_RESOURCE_LOCK_DIRECTORY)))
       .rejects.toMatchObject({ code: 'ENOENT' });
   });
+
+  it('ignores undefined optional metadata entries without crashing', async () => {
+    let observedOwner: Record<string, unknown> | null = null;
+    await withPiAgentWorkspaceResourceLock(
+      workspace,
+      async () => {
+        observedOwner = JSON.parse(
+          await fs.readFile(
+            path.join(workspace, PI_AGENT_WORKSPACE_RESOURCE_LOCK_DIRECTORY, 'owner.json'),
+            'utf8',
+          ),
+        ) as Record<string, unknown>;
+      },
+      {
+        metadata: {
+          purpose: 'run_startup',
+          projectId: 'project-1',
+          runId: undefined,
+          missionId: undefined,
+        },
+      },
+    );
+
+    expect(observedOwner).toMatchObject({
+      purpose: 'run_startup',
+      projectId: 'project-1',
+    });
+    expect(observedOwner).not.toHaveProperty('runId');
+    expect(observedOwner).not.toHaveProperty('missionId');
+  });
 });

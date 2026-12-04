@@ -14,10 +14,17 @@ export function calculateMetrics(kline: JsonRecord | null): JsonRecord {
     const previous = closes[index];
     return previous ? (close - previous) / previous : 0;
   });
-  const avgReturn = mean(returns) ?? 0;
-  const variance = returns.length
-    ? mean(returns.map((value) => (value - avgReturn) ** 2)) ?? 0
-    : 0;
+  const recentReturns20d = returns.slice(-20);
+  let volatility20d: number | null = null;
+  if (recentReturns20d.length >= 2) {
+    const avgReturn20d = mean(recentReturns20d) ?? 0;
+    const sumSquaredDeviations = recentReturns20d.reduce(
+      (sum, value) => sum + (value - avgReturn20d) ** 2,
+      0,
+    );
+    const variance20d = sumSquaredDeviations / (recentReturns20d.length - 1);
+    volatility20d = round(Math.sqrt(variance20d) * Math.sqrt(252) * 100);
+  }
   let peak = closes[0] ?? 0;
   let maxDrawdown = 0;
   for (const close of closes) {
@@ -36,19 +43,29 @@ export function calculateMetrics(kline: JsonRecord | null): JsonRecord {
     periodHigh: highs.length ? round(Math.max(...highs)) : null,
     periodLow: lows.length ? round(Math.min(...lows)) : null,
     maxDrawdown: round(maxDrawdown),
-    volatility20d: round(Math.sqrt(variance) * Math.sqrt(252) * 100),
+    volatility20d,
     avgVolume20d: round(mean(volumes.slice(-20))),
     avgAmount20d: round(mean(amounts.slice(-20))),
-    ma5: round(mean(closes.slice(-5))),
-    ma10: round(mean(closes.slice(-10))),
-    ma20: round(mean(closes.slice(-20))),
-    ma60: round(mean(closes.slice(-60))),
+    ma5: calculateMovingAverage(closes, 5),
+    ma10: calculateMovingAverage(closes, 10),
+    ma20: calculateMovingAverage(closes, 20),
+    ma60: calculateMovingAverage(closes, 60),
   };
 }
 
+function calculateMovingAverage(closes: number[], windowSize: number): number | null {
+  if (closes.length < windowSize) {
+    return null;
+  }
+  return round(mean(closes.slice(-windowSize)));
+}
+
 function calculateWindowReturn(closes: number[], windowSize: number): number | null {
+  if (closes.length <= windowSize) {
+    return null;
+  }
   const latest = closes.at(-1);
-  const baseline = closes.length > windowSize ? closes.at(-1 - windowSize) : closes[0];
+  const baseline = closes.at(-1 - windowSize);
   if (!latest || !baseline || baseline <= 0) {
     return null;
   }

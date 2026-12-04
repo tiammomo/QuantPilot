@@ -80,6 +80,7 @@ bind_device() {
 for system_path in \
   /usr/bin \
   /usr/lib/x86_64-linux-gnu \
+  /usr/lib/aarch64-linux-gnu \
   /usr/lib/locale \
   /usr/lib/ssl \
   /usr/lib64 \
@@ -120,7 +121,13 @@ if [[ -n "${QUANTPILOT_SANDBOX_PREVIEW_SOCKET:-}" || -n "${QUANTPILOT_SANDBOX_MA
   fi
   preview_socket_dir="$(dirname "$QUANTPILOT_SANDBOX_PREVIEW_SOCKET")"
   market_socket_dir="$(dirname "$QUANTPILOT_SANDBOX_MARKET_SOCKET")"
-  if [[ "$preview_socket_dir" != "$market_socket_dir" || ! -d "$preview_socket_dir" ]]; then
+  if [[ ! -d "$preview_socket_dir" || ! -d "$market_socket_dir" ]]; then
+    echo "sandbox sockets must share an existing runtime directory" >&2
+    exit 64
+  fi
+  preview_socket_dir="$(realpath -e "$preview_socket_dir")"
+  market_socket_dir="$(realpath -e "$market_socket_dir")"
+  if [[ "$preview_socket_dir" != "$market_socket_dir" ]]; then
     echo "sandbox sockets must share an existing runtime directory" >&2
     exit 64
   fi
@@ -153,7 +160,18 @@ done
 
 # Project-local credentials are never part of a generated runtime. Mask common
 # files without modifying the user's workspace on the host.
-for secret_name in .env .env.local .env.development .env.production .npmrc .yarnrc; do
+for secret_name in \
+  .env \
+  .env.local \
+  .env.development \
+  .env.development.local \
+  .env.production \
+  .env.production.local \
+  .env.test \
+  .env.test.local \
+  .npmrc \
+  .yarnrc \
+  .netrc; do
   secret_path="$sandbox_root$workspace/$secret_name"
   if [[ -e "$secret_path" ]]; then
     mount --bind /dev/null "$secret_path"

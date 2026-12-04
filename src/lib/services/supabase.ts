@@ -123,11 +123,11 @@ export async function createSupabaseProject(
 }
 
 export async function getSupabaseProject(projectId: string): Promise<SupabaseProject> {
-  return supabaseFetch<SupabaseProject>(`/projects/${projectId}`);
+  return supabaseFetch<SupabaseProject>(`/projects/${encodeURIComponent(projectId)}`);
 }
 
 export async function getSupabaseApiKeys(projectId: string): Promise<SupabaseApiKeys> {
-  const response = await supabaseFetch<unknown>(`/projects/${projectId}/api-keys`);
+  const response = await supabaseFetch<unknown>(`/projects/${encodeURIComponent(projectId)}/api-keys`);
 
   if (Array.isArray(response)) {
     const anonKey = response.find((item) => item && typeof item === 'object' && ('name' in item || 'id' in item) && ((item as any).name === 'anon' || (item as any).id === 'anon'));

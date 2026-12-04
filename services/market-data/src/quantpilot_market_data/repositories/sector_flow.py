@@ -27,7 +27,15 @@ SECTOR_CAPITAL_FLOW_CACHE_TTL_SECONDS = 300
 _SECTOR_CAPITAL_FLOW_CACHE: dict[tuple[str, int, str], tuple[datetime, dict[str, Any]]] = {}
 _SECTOR_CAPITAL_FLOW_REDIS_CACHE = RedisJsonCache()
 
-__all__ = ["build_sector_capital_flow_detail", "list_sector_capital_flow"]
+__all__ = [
+    "build_sector_capital_flow_detail",
+    "close_sector_flow_redis_cache",
+    "list_sector_capital_flow",
+]
+
+
+async def close_sector_flow_redis_cache() -> None:
+    await _SECTOR_CAPITAL_FLOW_REDIS_CACHE.close()
 
 
 def sector_signal(

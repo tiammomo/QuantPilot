@@ -1,11 +1,29 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from decimal import ROUND_HALF_UP, Decimal
-from math import sqrt
+from decimal import Decimal
 from typing import Any
 
 from quantpilot_market_data.backtest_experiments import attach_experiment, capture_input_data
+from quantpilot_market_data.backtest_math import (
+    _annualized_price_volatility_pct,
+    _annualized_return_pct,
+    _annualized_volatility_pct,
+    _atr,
+    _decimal_param,
+    _int_param,
+    _net_trade_return_pct,
+    _return_pct,
+    _rolling_high,
+    _rolling_low,
+    _rolling_mean,
+    _rolling_return_pct,
+    _rolling_std,
+    _rolling_volume_mean,
+    _round,
+    _rsi,
+    _safe_decimal,
+)
 from quantpilot_market_data.contracts.analysis import (
     BacktestEquityPoint,
     BacktestResponse,
@@ -13,222 +31,6 @@ from quantpilot_market_data.contracts.analysis import (
     BacktestTrade,
 )
 from quantpilot_market_data.contracts.quotes import KlineResponse
-
-
-def _round(value: Decimal | None, places: int = 4) -> Decimal | None:
-    if value is None:
-        return None
-    quant = Decimal("1").scaleb(-places)
-    return value.quantize(quant, rounding=ROUND_HALF_UP)
-
-
-def _mean(values: list[Decimal]) -> Decimal | None:
-    if not values:
-        return None
-    return sum(values, Decimal("0")) / Decimal(len(values))
-
-
-def _rolling_mean(closes: list[Decimal | None], end_index: int, window: int) -> Decimal | None:
-    if end_index + 1 < window:
-        return None
-    values = closes[end_index + 1 - window : end_index + 1]
-    if any(value is None for value in values):
-        return None
-    return _mean([value for value in values if value is not None])
-
-
-def _rolling_high(values: list[Decimal | None], end_index: int, window: int) -> Decimal | None:
-    if end_index < 0 or end_index + 1 < window:
-        return None
-    sample = values[end_index + 1 - window : end_index + 1]
-    if any(value is None for value in sample):
-        return None
-    return max(value for value in sample if value is not None)
-
-
-def _rolling_low(values: list[Decimal | None], end_index: int, window: int) -> Decimal | None:
-    if end_index < 0 or end_index + 1 < window:
-        return None
-    sample = values[end_index + 1 - window : end_index + 1]
-    if any(value is None for value in sample):
-        return None
-    return min(value for value in sample if value is not None)
-
-
-def _rolling_std(values: list[Decimal | None], end_index: int, window: int) -> Decimal | None:
-    if end_index + 1 < window:
-        return None
-    sample = values[end_index + 1 - window : end_index + 1]
-    if any(value is None for value in sample):
-        return None
-    clean = [value for value in sample if value is not None]
-    mean = _mean(clean)
-    if mean is None:
-        return None
-    variance = sum((value - mean) ** 2 for value in clean) / Decimal(len(clean))
-    return Decimal(str(sqrt(float(variance))))
-
-
-def _rolling_volume_mean(
-    values: list[int | None],
-    end_index: int,
-    window: int,
-) -> Decimal | None:
-    if end_index + 1 < window:
-        return None
-    sample = values[end_index + 1 - window : end_index + 1]
-    if any(value is None for value in sample):
-        return None
-    clean = [Decimal(value) for value in sample if value is not None]
-    return _mean(clean)
-
-
-def _rsi(closes: list[Decimal | None], end_index: int, window: int) -> Decimal | None:
-    if end_index < window:
-        return None
-    gains: list[Decimal] = []
-    losses: list[Decimal] = []
-    for index in range(end_index - window + 1, end_index + 1):
-        current = closes[index]
-        previous = closes[index - 1]
-        if current is None or previous is None:
-            return None
-        change = current - previous
-        if change >= 0:
-            gains.append(change)
-            losses.append(Decimal("0"))
-        else:
-            gains.append(Decimal("0"))
-            losses.append(abs(change))
-    average_gain = _mean(gains)
-    average_loss = _mean(losses)
-    if average_gain is None or average_loss is None:
-        return None
-    if average_loss == 0:
-        return Decimal("100")
-    relative_strength = average_gain / average_loss
-    return Decimal("100") - (Decimal("100") / (Decimal("1") + relative_strength))
-
-
-def _true_range(
-    high: Decimal | None,
-    low: Decimal | None,
-    previous_close: Decimal | None,
-) -> Decimal | None:
-    if high is None or low is None:
-        return None
-    if previous_close is None:
-        return high - low
-    return max(high - low, abs(high - previous_close), abs(low - previous_close))
-
-
-def _atr(
-    highs: list[Decimal | None],
-    lows: list[Decimal | None],
-    closes: list[Decimal | None],
-    end_index: int,
-    window: int,
-) -> Decimal | None:
-    if end_index + 1 < window:
-        return None
-    ranges: list[Decimal] = []
-    for index in range(end_index + 1 - window, end_index + 1):
-        value = _true_range(
-            highs[index],
-            lows[index],
-            closes[index - 1] if index > 0 else None,
-        )
-        if value is None:
-            return None
-        ranges.append(value)
-    return _mean(ranges)
-
-
-def _rolling_return_pct(
-    closes: list[Decimal | None],
-    end_index: int,
-    window: int,
-) -> Decimal | None:
-    if end_index < window:
-        return None
-    return _return_pct(closes[end_index], closes[end_index - window])
-
-
-def _annualized_price_volatility_pct(
-    closes: list[Decimal | None],
-    end_index: int,
-    window: int,
-) -> Decimal | None:
-    if end_index < window:
-        return None
-    returns: list[Decimal] = []
-    for index in range(end_index - window + 1, end_index + 1):
-        value = _return_pct(closes[index], closes[index - 1])
-        if value is None:
-            return None
-        returns.append(value)
-    return _annualized_volatility_pct(returns)
-
-
-def _return_pct(current: Decimal | None, previous: Decimal | None) -> Decimal | None:
-    if current is None or previous is None or previous == 0:
-        return None
-    return ((current - previous) / previous) * Decimal("100")
-
-
-def _annualized_return_pct(final_equity: Decimal, sample_count: int) -> Decimal | None:
-    if sample_count <= 1 or final_equity <= 0:
-        return None
-    value = (float(final_equity) ** (252 / (sample_count - 1)) - 1) * 100
-    return Decimal(str(value))
-
-
-def _annualized_volatility_pct(returns: list[Decimal]) -> Decimal | None:
-    if len(returns) < 2:
-        return None
-    mean_return = _mean(returns)
-    if mean_return is None:
-        return None
-    variance = sum((value - mean_return) ** 2 for value in returns) / Decimal(len(returns))
-    return Decimal(str(sqrt(float(variance)))) * Decimal(str(sqrt(252)))
-
-
-def _safe_decimal(value: int | float | Decimal | str) -> Decimal:
-    return value if isinstance(value, Decimal) else Decimal(str(value))
-
-
-def _int_param(
-    parameters: dict[str, Any],
-    key: str,
-    default: int,
-    *,
-    minimum: int = 1,
-    maximum: int = 300,
-) -> int:
-    try:
-        value = int(Decimal(str(parameters.get(key, default))))
-    except Exception:
-        value = default
-    return max(minimum, min(maximum, value))
-
-
-def _decimal_param(
-    parameters: dict[str, Any],
-    key: str,
-    default: Decimal | int | str,
-    *,
-    minimum: Decimal | int | str | None = None,
-    maximum: Decimal | int | str | None = None,
-) -> Decimal:
-    try:
-        value = Decimal(str(parameters.get(key, default)))
-    except Exception:
-        value = Decimal(str(default))
-    if minimum is not None:
-        value = max(Decimal(str(minimum)), value)
-    if maximum is not None:
-        value = min(Decimal(str(maximum)), value)
-    return value
 
 
 def _canonical_strategy_id(strategy_id: str) -> str:
@@ -354,15 +156,14 @@ def build_strategy_backtest(
     highest_close_since_entry: Decimal | None = None
 
     for index, bar in enumerate(kline.bars):
+        prev_equity = equity
         close = bar.close
         previous_close = closes[index - 1] if index > 0 else None
         primary_indicator: Decimal | None = None
         secondary_indicator: Decimal | None = None
         benchmark_return = _return_pct(close, previous_close)
-        strategy_return = Decimal("0")
         if position == 1 and benchmark_return is not None:
-            strategy_return = benchmark_return / Decimal("100")
-            equity *= Decimal("1") + strategy_return
+            equity *= Decimal("1") + (benchmark_return / Decimal("100"))
             position_days += 1
             if close is not None:
                 highest_close_since_entry = (
@@ -651,14 +452,20 @@ def build_strategy_backtest(
                 current_trade.exit_price = close
                 current_trade.holding_days = max(
                     0,
-                    index - _trade_entry_index(kline, current_trade.entry_date),
+                    index - entry_index if entry_index is not None else 0,
                 )
-                current_trade.return_pct = _round(_return_pct(close, current_trade.entry_price), 4)
+                current_trade.return_pct = _round(
+                    _net_trade_return_pct(close, current_trade.entry_price, fee_rate),
+                    4,
+                )
                 current_trade.status = "closed"
                 current_trade = None
             entry_index = None
             highest_close_since_entry = None
 
+        strategy_return = (
+            (equity - prev_equity) / prev_equity if prev_equity > 0 else Decimal("0")
+        )
         peak_equity = max(peak_equity, equity)
         drawdown_pct = (
             ((equity - peak_equity) / peak_equity) * Decimal("100") if peak_equity else None
@@ -759,10 +566,3 @@ def build_strategy_backtest(
         data_quality=kline.data_quality,
     )
     return attach_experiment(response, data, initial_cash=cash, fee_bps=fee)
-
-
-def _trade_entry_index(kline: KlineResponse, entry_date: str) -> int:
-    for index, bar in enumerate(kline.bars):
-        if bar.date == entry_date:
-            return index
-    return 0

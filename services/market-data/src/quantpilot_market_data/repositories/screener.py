@@ -35,7 +35,11 @@ _SCREENER_REDIS_CACHE = RedisJsonCache()
 SAFE_TRADE_STATUSES = {"1", "active", "normal", "trading", "正常", "正常交易"}
 SCREENER_MIN_SAFETY_COVERAGE_PCT = 95.0
 
-__all__ = ["screen_a_share_short_term_candidates"]
+__all__ = ["close_screener_redis_cache", "screen_a_share_short_term_candidates"]
+
+
+async def close_screener_redis_cache() -> None:
+    await _SCREENER_REDIS_CACHE.close()
 
 
 def _screener_missing_fields(row: dict[str, Any]) -> list[str]:

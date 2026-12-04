@@ -173,11 +173,12 @@ export function buildHoldingRows(assets: JsonRecord[]): JsonRecord[] {
     const quote = asRecord(asset.quote);
     const symbol = String(asset.symbol ?? quote?.symbol ?? '');
     const price = numeric(quote?.price);
-    const marketValue = price === null ? null : round(price * equalWeight * 10_000);
+    const shares: number | null = null;
+    const marketValue = shares !== null && price !== null ? round(price * shares) : null;
     return {
       symbol,
       name: String(asset.name ?? quote?.name ?? symbol),
-      shares: null,
+      shares,
       cost_price: null,
       current_price: price,
       market_value: marketValue,

@@ -31,6 +31,7 @@ from quantpilot_market_data.routers.registry import create_registry_router
 from quantpilot_market_data.routers.research import create_research_router
 from quantpilot_market_data.services.ingestion.tasks import IngestionTaskGroup
 from quantpilot_market_data.services.registry import ProviderRegistryTtls
+from quantpilot_market_data.services.research import close_research_redis_caches
 
 QUOTE_CACHE_TTL_SECONDS = ttl_from_env("QUANTPILOT_QUOTE_CACHE_TTL_SECONDS", 5)
 SYMBOL_CACHE_TTL_SECONDS = ttl_from_env("QUANTPILOT_SYMBOL_CACHE_TTL_SECONDS", 86400)
@@ -42,13 +43,20 @@ SCREENER_CACHE_TTL_SECONDS = ttl_from_env("QUANTPILOT_SCREENER_CACHE_TTL_SECONDS
 
 def create_app() -> FastAPI:
     ingestion_tasks = IngestionTaskGroup()
+    intraday_redis_cache = RedisJsonCache()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         try:
             yield
         finally:
-            await ingestion_tasks.close()
+            try:
+                await ingestion_tasks.close()
+            finally:
+                try:
+                    await intraday_redis_cache.close()
+                finally:
+                    await close_research_redis_caches()
 
     app = FastAPI(
         title="QuantPilot Market Data API",
@@ -67,7 +75,6 @@ def create_app() -> FastAPI:
     akshare_client = AkShareClient()
     baostock_client = BaoStockClient()
     cache = MarketDataCache()
-    intraday_redis_cache = RedisJsonCache()
 
     async def database_probe() -> None:
         connection = await connect()

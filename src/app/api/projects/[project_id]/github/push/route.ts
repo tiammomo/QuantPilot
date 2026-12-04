@@ -22,12 +22,22 @@ export async function POST(_request: Request, { params }: RouteContext) {
   } catch (error) {
     if (error instanceof AuthorizationError) return authErrorResponse(error);
     console.error('[API] Failed to push to GitHub:', error);
-    const status = error instanceof Error && 'status' in error ? (error as any).status ?? 500 : 500;
+    const rawStatus =
+      error instanceof Error && 'status' in error && typeof (error as { status?: unknown }).status === 'number'
+        ? (error as { status: number }).status
+        : 500;
+    const status = rawStatus >= 400 && rawStatus < 600 ? rawStatus : 500;
+    const message =
+      status === 401
+        ? 'GitHub token is missing or unauthorized'
+        : status === 404
+        ? 'GitHub repository is not connected'
+        : 'Unable to push changes to GitHub. Check repository connection and try again.';
     return NextResponse.json(
       {
         success: false,
         error: 'Failed to push to GitHub',
-        message: error instanceof Error ? error.message : 'Unknown error',
+        message,
       },
       { status },
     );

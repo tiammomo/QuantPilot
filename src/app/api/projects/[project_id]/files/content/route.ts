@@ -37,10 +37,12 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
 
     const file = await readProjectFileContent(project_id, filePath);
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       success: true,
       data: file,
     });
+    response.headers.set('Cache-Control', 'no-store');
+    return response;
   } catch (error) {
     if (error instanceof AuthorizationError) return authErrorResponse(error);
     if (error instanceof FileBrowserError) {
