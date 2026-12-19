@@ -1,4 +1,6 @@
 import { defineConfig } from 'vitest/config';
+import { realpathSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
@@ -9,6 +11,9 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    // macOS aliases /var and /tmp to /private. Give fixtures and child processes
+    // the same canonical root used by the workspace boundary checks.
+    env: { TMPDIR: realpathSync(tmpdir()) },
     include: ['src/**/*.test.ts'],
     clearMocks: true,
     restoreMocks: true,

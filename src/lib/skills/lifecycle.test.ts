@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -10,6 +11,10 @@ import { resolveRuntimeSkillCatalog, stageSkillCatalog } from '@/lib/agent/skill
 import { readSkillMetadata, assertNewSkillVersion } from './publication';
 import { hashSkillDirectory } from '@/lib/agent/skills/workspace-integrity';
 
+// The real publisher requires GNU tar's reproducibility flags. Keep the full
+// publication contract mandatory on Linux and on macOS with GNU tar on PATH.
+const usesBsdTar = process.platform !== 'linux' &&
+  /^bsdtar\b/i.test(spawnSync('tar', ['--version'], { encoding: 'utf8' }).stdout ?? '');
 const repository = process.cwd();
 const temporary: string[] = [];
 const id = 'image-extraction';
@@ -85,12 +90,23 @@ describe('Skill lifecycle: isolated drafts, immutable releases and trusted deplo
     // the invalid capsule; use the same budget as the full publication case.
   }, 60_000);
 
-  it('publishes and rolls back complete behavior while pinned projects keep their executable version', async () => {
+  const publicationCase = usesBsdTar
+    ? 'rejects unsupported BSD tar packaging without changing the active release or pinned project'
+    : 'publishes and rolls back complete behavior while pinned projects keep their executable version';
+  it(publicationCase, async () => {
     const { root, workspace, admin } = await fixture();
     const original = await compile(root);
     const first = await deployProjectSkills({ workspace, target: 'pi-agent', action: 'initialize',
       skillIds: [id], expectedRevision: null, actor }, root);
     await changeRuntime(admin);
+    if (usesBsdTar) {
+      const before = await readSkillCatalogState(root);
+      await expect(publish(admin, '0.5.1')).rejects.toThrow('[package-skills] tar failed for image-extraction');
+      expect((await readSkillCatalogState(root)).active).toBe(before.active);
+      expect((await admin.readSkillFile(id)).draft).toBe(true);
+      expect((await compile(root, workspace)).skills).toEqual(original.skills);
+      return;
+    }
     await publish(admin, '0.5.1');
     const next = await compile(root);
     expect(next.skills[0].version).toBe('0.5.1');

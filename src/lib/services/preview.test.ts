@@ -206,12 +206,17 @@ describe('PreviewManager start concurrency', () => {
       url: `http://localhost:${previewTestPort}`,
     });
     const previewEnv = mocks.spawn.mock.calls[0]?.[2]?.env as NodeJS.ProcessEnv;
-    expect(previewEnv.QUANTPILOT_SANDBOX_PREVIEW_SOCKET).toMatch(
-      /^\/tmp\/qp-preview\/[a-f0-9]{20}\/p\.sock$/,
-    );
-    expect(previewEnv.QUANTPILOT_SANDBOX_MARKET_SOCKET).toMatch(
-      /^\/tmp\/qp-preview\/[a-f0-9]{20}\/m\.sock$/,
-    );
+    if (process.platform === 'linux') {
+      expect(previewEnv.QUANTPILOT_SANDBOX_PREVIEW_SOCKET).toMatch(
+        /^\/tmp\/qp-preview\/[a-f0-9]{20}\/p\.sock$/,
+      );
+      expect(previewEnv.QUANTPILOT_SANDBOX_MARKET_SOCKET).toMatch(
+        /^\/tmp\/qp-preview\/[a-f0-9]{20}\/m\.sock$/,
+      );
+    } else {
+      expect(previewEnv.QUANTPILOT_SANDBOX_PREVIEW_SOCKET).toBeUndefined();
+      expect(previewEnv.QUANTPILOT_SANDBOX_MARKET_SOCKET).toBeUndefined();
+    }
     expect(mocks.getProjectById).toHaveBeenCalledTimes(1);
     expect(mocks.spawn).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledTimes(1);
