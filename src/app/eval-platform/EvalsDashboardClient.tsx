@@ -383,7 +383,7 @@ export default function EvalsDashboardClient({ data }: Props) {
       {/* Main area */}
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* Top bar */}
-        <header className="platform-header flex min-h-[76px] shrink-0 items-center justify-between gap-4 px-4 py-3 md:px-6 lg:px-8">
+        <header className="platform-header platform-inset flex min-h-16 shrink-0 items-center justify-between gap-2 py-3 md:min-h-[76px] md:gap-4">
           <div className="min-w-0">
             <p className="hidden text-[10px] font-bold tracking-[0.16em] text-primary sm:block">{currentView.eyebrow}</p>
             <div className="mt-0.5 flex items-center gap-3">
@@ -419,7 +419,7 @@ export default function EvalsDashboardClient({ data }: Props) {
           </div>
         </header>
 
-        <nav className="platform-nav-scroll flex shrink-0 gap-1 overflow-x-auto border-b border-border/60 bg-background/80 px-3 py-2 backdrop-blur md:hidden" aria-label="评测平台视图">
+        <nav className="platform-nav-scroll platform-inset flex shrink-0 gap-1 overflow-x-auto border-b border-border/60 bg-background/80 py-2 backdrop-blur md:hidden" aria-label="评测平台视图">
           {VIEW_TABS.map((tab) => (
             <button
               key={tab.id}
@@ -441,7 +441,7 @@ export default function EvalsDashboardClient({ data }: Props) {
 
         {/* Main content */}
         <main className="platform-content flex-1 overflow-y-auto" id="eval-main-content">
-          <div className="mx-auto max-w-[1520px] space-y-5 px-3 py-4 sm:px-5 sm:py-6 lg:px-8 lg:py-7">
+          <div className="platform-inset space-y-5 py-5 sm:py-7">
             {/* Toast */}
             <AnimatePresence>
               {toast && (

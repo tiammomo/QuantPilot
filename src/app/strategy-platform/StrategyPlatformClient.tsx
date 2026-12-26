@@ -432,8 +432,9 @@ export default function StrategyPlatformClient({ initialData }: Props) {
   };
 
   return (
-    <div className="platform-shell">
+    <div className="platform-shell [--content-width:116rem]">
       <PageHeader
+        compactOnMobile
         title="策略平台"
         badge={<Badge variant="outline" className="border-primary/15 bg-primary/5 text-primary">{data.summary.templates} 个策略模板</Badge>}
         subtitle={`股票池、策略目录、因子目录、板块资金和金融知识 · 生成于 ${formatDate(data.generatedAt)}`}
@@ -446,9 +447,9 @@ export default function StrategyPlatformClient({ initialData }: Props) {
         onChange={(id) => switchView(id as StrategyView)}
         actions={
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={refresh} disabled={isRefreshing}>
+            <Button aria-label="刷新策略平台" title="刷新策略平台" variant="outline" size="sm" onClick={refresh} disabled={isRefreshing}>
               <RefreshCcw className={cn("h-4 w-4", isRefreshing && "animate-spin")} />
-              刷新
+              <span className="hidden sm:inline">刷新</span>
             </Button>
           </div>
         }
@@ -459,7 +460,7 @@ export default function StrategyPlatformClient({ initialData }: Props) {
         role="tabpanel"
         aria-labelledby={subNavTabId(SUB_NAV_ITEMS.some((item) => item.id === view) ? view : "catalog")}
         tabIndex={0}
-        className="platform-content mx-auto w-full max-w-[1900px] space-y-5 px-3 py-6 lg:px-4"
+        className="platform-content platform-inset space-y-5 py-5 sm:py-7"
       >
         {toast && (
           <div className={cn("rounded-md border px-4 py-3 text-sm shadow-sm",
@@ -476,15 +477,15 @@ export default function StrategyPlatformClient({ initialData }: Props) {
           <>
             {/* Search + family filter (merged) */}
             <div className="space-y-3">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                <div className="relative min-w-[260px] flex-1">
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+                <div className="relative min-w-0 flex-1 lg:min-w-[260px]">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <Input value={keyword} onChange={(e) => setKeyword(e.target.value)} aria-label="搜索策略方案" placeholder="搜索选股条件、买入卖出、DDE、均线..." className="h-9 rounded-lg border-slate-200/80 bg-white pl-9 shadow-sm" />
                 </div>
-                <div className="flex items-center gap-0.5 rounded-lg border border-slate-200/80 bg-slate-50 p-0.5 shadow-sm">
+                <div className="flex min-w-0 flex-wrap items-center gap-1 rounded-lg border border-slate-200/80 bg-slate-50 p-1 shadow-sm">
                   <button type="button" onClick={() => setFamilyFilter(null)}
                     className={cn(
-                      "relative rounded-md px-2.5 py-1 text-xs font-medium transition-all duration-150",
+                      "relative min-h-9 rounded-md px-2.5 py-1 text-[13px] font-medium transition-colors",
                       !familyFilter
                         ? "bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/50"
                         : "text-slate-500 hover:text-slate-700"
@@ -496,7 +497,7 @@ export default function StrategyPlatformClient({ initialData }: Props) {
                     return (
                       <button key={fam} type="button" onClick={() => setFamilyFilter(fam)}
                         className={cn(
-                          "relative rounded-md px-2.5 py-1 text-xs font-medium transition-all duration-150",
+                          "relative min-h-9 rounded-md px-2.5 py-1 text-[13px] font-medium transition-colors",
                           familyFilter === fam
                             ? "bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/50"
                             : "text-slate-500 hover:text-slate-700"
@@ -526,7 +527,7 @@ export default function StrategyPlatformClient({ initialData }: Props) {
             ) : (
               <div className="overflow-x-auto rounded-xl border border-slate-200/80 bg-slate-50/70 p-2 shadow-sm">
                 <table className="w-full min-w-[1120px] border-separate border-spacing-y-1.5 text-left">
-                  <thead className="text-[11px] uppercase tracking-wide text-slate-400">
+                  <thead className="text-[13px] tracking-wide text-muted-foreground">
                     <tr>
                       <th className="w-1 rounded-l-lg bg-slate-50 py-2.5 pl-4 pr-0 font-medium" />
                       <th className="bg-slate-50 px-4 py-2.5 font-medium">策略方案</th>

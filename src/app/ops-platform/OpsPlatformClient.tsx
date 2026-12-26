@@ -459,7 +459,7 @@ export default function OpsPlatformClient({ initialData, initialTraceData, initi
     <div className="platform-shell">
       <PageHeader title="运行治理中心" badge={<Badge variant="outline" className="border-primary/20 bg-primary/5 text-primary">综合健康 {opsData.summary.score}</Badge>} subtitle={`服务、交付、链路与日志统一治理 · 更新于 ${formatDate(generatedAt)}`} />
       <SubNav ariaLabel="运行治理视图" items={VIEW_ITEMS} activeId={view} onChange={(id) => changeView(id as OpsView)} actions={<Button aria-label="刷新运行状态" title="刷新运行状态" variant="outline" size="sm" onClick={refresh} disabled={isRefreshing} className="gap-1.5"><RefreshCcw className={cn("h-3.5 w-3.5", isRefreshing && "animate-spin")} /><span className="hidden sm:inline">刷新运行状态</span></Button>} />
-      <main id={subNavPanelId(view)} role="tabpanel" aria-labelledby={subNavTabId(view)} tabIndex={0} className="platform-content mx-auto max-w-[1520px] space-y-6 px-3 py-5 sm:px-6 sm:py-7 lg:px-8">
+      <main id={subNavPanelId(view)} role="tabpanel" aria-labelledby={subNavTabId(view)} tabIndex={0} className="platform-content platform-inset space-y-6 py-5 sm:py-7">
         {feedback && <div role="status" className={cn("rounded-xl border px-4 py-3 text-sm", feedback.type === "success" ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-500" : "border-red-500/25 bg-red-500/10 text-red-500")}>{feedback.message}</div>}
         {view === "overview" && <OverviewView ops={opsData} health={healthData} trace={traceData} onViewChange={changeView} />}
         {view === "services" && <ServicesView data={opsData} />}

@@ -45,6 +45,7 @@ export function ThemeToggle({ className, compact = false }: ThemeToggleProps) {
                 ? "bg-background text-foreground shadow-sm"
                 : "text-muted-foreground hover:bg-background/70 hover:text-foreground",
               compact ? "w-11 px-0" : "min-w-14",
+              compact && active && "max-[479px]:hidden",
             )}
           >
             <Icon className="h-3.5 w-3.5" />

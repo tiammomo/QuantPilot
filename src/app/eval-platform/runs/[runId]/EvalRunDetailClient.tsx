@@ -123,7 +123,7 @@ export default function EvalRunDetailClient({ run }: Props) {
         subtitle={`${run.fileName} · ${formatDate(run.createdAt)} · ${run.metadata.suite?.label ?? '历史契约评测'}`}
       />
 
-      <main className="platform-content mx-auto max-w-[1520px] px-3 py-5 sm:px-6 sm:py-7 lg:px-8">
+      <main className="platform-content platform-inset py-5 sm:py-7">
         <section className="mb-5 overflow-hidden rounded-2xl border border-border/60 bg-card/90 p-5 shadow-[0_24px_60px_-42px_hsl(var(--shadow-color)/0.65)] sm:p-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>

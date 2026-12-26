@@ -11,8 +11,8 @@ function SkeletonBlock({ className = '' }: { className?: string }) {
 
 export function PlatformRouteLoading({ title, subtitle }: PlatformRouteLoadingProps) {
   return (
-    <main className="platform-shell px-4 py-6 md:px-6">
-      <div className="mx-auto max-w-[1500px] space-y-5">
+    <main className="platform-shell platform-inset py-6">
+      <div className="space-y-5">
         <header className="platform-card flex flex-wrap items-center justify-between gap-3 px-5 py-4">
           <div>
             <div className="flex items-center gap-2">

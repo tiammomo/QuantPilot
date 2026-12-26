@@ -222,7 +222,7 @@ function CreateTaskForm({
         if (e.dataTransfer.files.length > 0) handleFiles(e.dataTransfer.files);
       }}
       className={cn(
-        "relative w-full overflow-hidden rounded-[1.5rem] border bg-card/92 text-card-foreground shadow-[0_22px_60px_-38px_hsl(var(--shadow-color)/0.5)] ring-1 ring-white/70 backdrop-blur-xl transition-all before:pointer-events-none before:absolute before:inset-x-10 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-primary/30 before:to-transparent focus-within:border-primary/45 focus-within:shadow-[0_28px_68px_-40px_hsl(var(--primary)/0.5)] dark:ring-white/5",
+        "relative w-full overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-[0_8px_28px_-14px_hsl(var(--shadow-color)/0.24)] transition-shadow focus-within:border-primary/60 focus-within:ring-4 focus-within:ring-primary/10",
         isDragOver
           ? "border-primary"
           : "border-border/75"
@@ -264,7 +264,7 @@ function CreateTaskForm({
         disabled={isCreating}
         aria-invalid={submissionState.validationMessage ? true : undefined}
         aria-describedby={submissionState.validationMessage ? validationMessageId : undefined}
-        className="min-h-[96px] resize-none border-0 bg-transparent px-5 pb-3 pt-4 text-base leading-7 shadow-none placeholder:text-muted-foreground/65 focus-visible:ring-0 md:min-h-[112px] md:px-6 md:pt-5"
+        className="min-h-24 resize-y border-0 bg-transparent px-4 pb-3 pt-4 text-base leading-7 shadow-none placeholder:text-muted-foreground focus-visible:ring-0 md:min-h-[116px] md:px-6 md:pt-5 md:text-base"
         onCompositionStart={() => {
           isComposingRef.current = true;
         }}
@@ -306,12 +306,12 @@ function CreateTaskForm({
       )}
 
       {showAdvanced ? (
-        <div className="grid border-t border-border/45 bg-muted/[0.1] px-4 py-1.5 sm:grid-cols-2 sm:divide-x sm:divide-border">
+        <div className="grid border-t border-border/70 bg-muted/25 px-3 py-1 sm:px-5 sm:grid-cols-2 sm:divide-x sm:divide-border">
           <div className="flex min-w-0 items-center gap-2 py-1 sm:pr-3">
             <Bot className="h-3.5 w-3.5 shrink-0 text-primary" />
-            <span className="shrink-0 text-[10px] font-semibold text-muted-foreground">Agent</span>
+            <span className="shrink-0 text-xs font-medium text-muted-foreground">Agent</span>
             <Select value={selectedAssistant} onValueChange={onAssistantChange}>
-              <SelectTrigger aria-label="选择分析助手" className="h-11 min-h-11 min-w-0 flex-1 border-0 bg-transparent px-1.5 text-xs font-semibold shadow-none">
+              <SelectTrigger aria-label="选择分析助手" className="h-11 min-h-11 min-w-0 flex-1 border-0 bg-transparent px-1.5 text-sm font-medium shadow-none">
                 <SelectValue placeholder="助手" />
               </SelectTrigger>
               <SelectContent>
@@ -325,9 +325,9 @@ function CreateTaskForm({
           {modelOptions.length > 0 ? (
             <div className="flex min-w-0 items-center gap-2 border-t border-border/50 py-1 sm:border-t-0 sm:pl-3">
               <Cpu className="h-3.5 w-3.5 shrink-0 text-primary" />
-              <span className="shrink-0 text-[10px] font-semibold text-muted-foreground">模型</span>
+              <span className="shrink-0 text-xs font-medium text-muted-foreground">模型</span>
               <Select value={selectedModel} onValueChange={onModelChange}>
-                <SelectTrigger aria-label="选择分析模型" className="h-11 min-h-11 min-w-0 flex-1 border-0 bg-transparent px-1.5 text-xs font-semibold shadow-none">
+                <SelectTrigger aria-label="选择分析模型" className="h-11 min-h-11 min-w-0 flex-1 border-0 bg-transparent px-1.5 text-sm font-medium shadow-none">
                   <SelectValue placeholder="模型" />
                 </SelectTrigger>
                 <SelectContent>
@@ -340,7 +340,7 @@ function CreateTaskForm({
       ) : null}
 
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-2 border-t border-border/40 bg-background/55 px-3 py-2">
+      <div className="flex flex-wrap items-center gap-1.5 border-t border-border/70 px-2 py-2 sm:gap-2 sm:px-3">
         {/* Upload button */}
         <Button
           type="button"
@@ -379,14 +379,14 @@ function CreateTaskForm({
           size="sm"
           onClick={() => setShowAdvanced((current) => !current)}
           aria-expanded={showAdvanced}
-          className={cn("h-11 min-h-11 gap-1.5 rounded-lg px-2 text-xs", showAdvanced ? "bg-primary/[0.08] text-primary hover:bg-primary/[0.12]" : "text-muted-foreground")}
+          className={cn("h-11 min-h-11 gap-1.5 rounded-lg px-2 text-[13px]", showAdvanced ? "bg-primary/[0.08] text-primary hover:bg-primary/[0.12]" : "text-muted-foreground")}
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />
           <span className="sm:hidden">高级</span>
           <span className="hidden sm:inline">高级设置</span>
         </Button>
 
-        <span className="ml-auto hidden text-[10px] text-muted-foreground/75 lg:inline">Enter 发送 · Shift + Enter 换行</span>
+        <span className="ml-auto hidden text-xs text-muted-foreground lg:inline">Enter 发送 · Shift + Enter 换行</span>
 
         <div className="flex w-full min-w-0 items-center gap-2 sm:ml-auto sm:w-auto">
           <div
@@ -401,13 +401,13 @@ function CreateTaskForm({
               disabled={isCreating}
               onClick={() => changeOutputMode("act")}
               className={cn(
-                "flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:min-w-24",
+                "flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg px-1 text-xs font-semibold transition-colors min-[400px]:text-[13px] disabled:cursor-not-allowed disabled:opacity-50 sm:min-w-24",
                 selectedOutputMode === "act"
                   ? "bg-background text-foreground shadow-sm ring-1 ring-border/50"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <LayoutDashboard className="h-3.5 w-3.5" />
+              <LayoutDashboard className="hidden h-3.5 w-3.5 min-[380px]:block" />
               <span>生成看板</span>
             </button>
             <button
@@ -417,13 +417,13 @@ function CreateTaskForm({
               disabled={isCreating}
               onClick={() => changeOutputMode("chat")}
               className={cn(
-                "flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:min-w-24",
+                "flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg px-1 text-xs font-semibold transition-colors min-[400px]:text-[13px] disabled:cursor-not-allowed disabled:opacity-50 sm:min-w-24",
                 selectedOutputMode === "chat"
                   ? "bg-background text-foreground shadow-sm ring-1 ring-border/50"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <MessageSquare className="h-3.5 w-3.5" />
+              <MessageSquare className="hidden h-3.5 w-3.5 min-[380px]:block" />
               <span>只做问答</span>
             </button>
           </div>
@@ -433,7 +433,7 @@ function CreateTaskForm({
             type="submit"
             disabled={isSubmitDisabled}
             aria-describedby={submissionState.validationMessage ? validationMessageId : undefined}
-            className="h-11 min-h-11 shrink-0 gap-1.5 rounded-xl bg-gradient-to-r from-[#c94b38] to-[#a93425] px-3 text-xs font-semibold text-white shadow-[0_12px_28px_-14px_rgba(169,52,37,0.72)] hover:from-[#bd4938] hover:to-[#982f22]"
+            className="h-11 min-h-11 shrink-0 gap-1.5 rounded-xl bg-gradient-to-r from-[#c94b38] to-[#a93425] px-2.5 text-[13px] font-semibold sm:px-4 sm:text-sm text-white shadow-[0_12px_28px_-14px_rgba(169,52,37,0.72)] hover:from-[#bd4938] hover:to-[#982f22]"
             aria-label="提交任务"
           >
             {isCreating ? (

@@ -639,9 +639,9 @@ export default function SkillsManagementClient({ initialData }: { initialData: S
   const isSkillRailHidden = isSkillListCollapsed || isStudioFocusMode;
 
   return (
-    <div className="platform-shell flex h-dvh flex-col">
+    <div className={cn("platform-shell flex h-dvh flex-col", viewMode === "catalog" && "[--content-width:82rem]")}>
       {/* Top navigation */}
-      <header className="platform-header sticky top-0 z-30 flex min-h-16 shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-2 px-3 py-2 sm:flex-nowrap sm:px-5 lg:px-6">
+      <header className={cn("platform-header sticky top-0 z-30 flex min-h-16 shrink-0 flex-wrap items-center justify-between gap-2 py-2 md:flex-nowrap", viewMode === "catalog" ? "platform-inset" : "px-3 sm:px-5 lg:px-6")}>
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <Button variant="ghost" size="icon" asChild className="h-9 w-9 shrink-0 rounded-xl">
             <Link
@@ -654,7 +654,7 @@ export default function SkillsManagementClient({ initialData }: { initialData: S
               <ArrowLeft className="h-4 w-4" />
             </Link>
           </Button>
-          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary text-primary-foreground shadow-[0_10px_24px_-10px_hsl(var(--primary))]">
+          <div className="relative hidden h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl min-[400px]:flex bg-primary text-primary-foreground shadow-[0_10px_24px_-10px_hsl(var(--primary))]">
             <Boxes className="h-4 w-4" />
             <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-white/30 blur-[1px]" />
           </div>
@@ -672,13 +672,13 @@ export default function SkillsManagementClient({ initialData }: { initialData: S
         </div>
 
         {/* View mode toggle */}
-        <div className="order-3 flex w-full items-center gap-1 rounded-xl border border-border/70 bg-muted/50 p-1 sm:order-none sm:w-auto">
+        <div className="order-3 flex w-full items-center gap-1 rounded-xl border border-border/70 bg-muted/50 p-1 md:order-none md:w-auto">
             <button
               type="button"
               onClick={() => changeViewMode("catalog")}
               aria-pressed={viewMode === "catalog"}
               className={cn(
-                "flex h-8 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-bold transition-all sm:flex-none",
+                "flex h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-bold transition-all md:flex-none",
                 viewMode === "catalog" ? "bg-card text-foreground shadow-sm ring-1 ring-border/50" : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -690,7 +690,7 @@ export default function SkillsManagementClient({ initialData }: { initialData: S
               onClick={() => changeViewMode("editor")}
               aria-pressed={viewMode === "editor"}
               className={cn(
-                "flex h-8 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-bold transition-all sm:flex-none",
+                "flex h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-bold transition-all md:flex-none",
                 viewMode === "editor" ? "bg-card text-foreground shadow-sm ring-1 ring-border/50" : "text-muted-foreground hover:text-foreground"
               )}
             >

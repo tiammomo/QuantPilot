@@ -532,16 +532,16 @@ export function UniverseView({
                 {isLoadingMembers && <Loader2 className="h-4 w-4 animate-spin text-slate-400" />}
               </div>
               <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-                一张可检索、可分页的{selectedUniverseNoun}列表；点击任意标的查看 K 线、覆盖统计和主数据。
+                选择{selectedUniverseNoun}查看 K 线、数据覆盖情况和基础资料。
               </p>
             </div>
-            <form onSubmit={addMember} className="flex min-w-[280px] flex-1 flex-wrap justify-end gap-2">
+            <form onSubmit={addMember} className="flex min-w-0 flex-auto flex-wrap items-center gap-2 sm:basis-[28rem] sm:justify-end">
               <Input
                 value={memberQuery}
                 onChange={(event) => setMemberQuery(event.target.value)}
                 aria-label={`添加${selectedUniverseNoun}标的`}
                 placeholder="输入代码或名称，例如 比亚迪 / 000001"
-                className="h-9 max-w-sm border-slate-200 bg-white"
+                className="h-10 border-slate-200 bg-white sm:max-w-sm sm:flex-1"
               />
               <Button type="submit" size="sm" disabled={isAdding || !memberQuery.trim()} className="bg-blue-600 text-white hover:bg-blue-700">
                 {isAdding ? <Loader2 className="h-4 w-4 animate-spin" /> : <ListPlus className="h-4 w-4" />}
@@ -910,7 +910,7 @@ export function UniverseView({
                 </Dialog.Portal>
               </Dialog.Root>
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3">
-            <div className="relative min-w-[240px] flex-1">
+            <div className="relative min-w-0 flex-auto basis-60">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <Input
                 value={memberSearch}
@@ -939,11 +939,11 @@ export function UniverseView({
               {memberError}
             </div>
           )}
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto overscroll-x-contain" role="region" aria-label="标的数据，可横向滚动" tabIndex={0}>
             <table className="w-full min-w-[1300px] text-left text-sm">
               <thead className="bg-slate-50 text-xs text-slate-500">
                 <tr>
-                  <th className="w-[10%] px-5 py-3 font-medium">标的名称</th>
+                  <th className="sticky left-0 z-10 w-[10%] bg-slate-50 px-4 py-3 font-medium shadow-[1px_0_0_hsl(var(--border))]">标的名称</th>
                   <th className="w-[8%] px-3 py-3 font-medium">代码</th>
                   <th className="w-[18%] px-3 py-3 font-medium">所属板块</th>
                   <th className="w-[10%] px-3 py-3 font-medium">行情</th>
@@ -975,7 +975,7 @@ export function UniverseView({
                           shouldRenderDetail && "bg-blue-50/60"
                         )}
                       >
-                        <td className="px-5 py-3 font-medium text-slate-950">{member.name ?? member.symbol}</td>
+                        <td className="sticky left-0 z-10 bg-card px-4 py-3 font-medium text-foreground shadow-[1px_0_0_hsl(var(--border))]">{member.name ?? member.symbol}</td>
                         <td className="px-3 py-3">
                           <span className="font-mono text-xs text-slate-700">{member.symbol}</span>
                         </td>

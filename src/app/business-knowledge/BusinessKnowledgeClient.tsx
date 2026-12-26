@@ -570,7 +570,7 @@ export default function BusinessKnowledgeClient({ initialData }: Props) {
         actions={<Button aria-label="刷新知识状态" title="刷新知识状态" variant="outline" size="sm" onClick={refresh} disabled={isRefreshing} className="gap-1.5"><RefreshCcw className={cn("h-3.5 w-3.5", isRefreshing && "animate-spin")} /><span className="hidden sm:inline">刷新知识状态</span></Button>}
       />
 
-      <main id={subNavPanelId(activeView)} role="tabpanel" aria-labelledby={subNavTabId(activeView)} tabIndex={0} className="platform-content mx-auto max-w-[1520px] space-y-6 px-3 py-5 sm:px-6 sm:py-7 lg:px-8">
+      <main id={subNavPanelId(activeView)} role="tabpanel" aria-labelledby={subNavTabId(activeView)} tabIndex={0} className="platform-content platform-inset space-y-6 py-5 sm:py-7">
         {error && <div role="alert" className="rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-sm text-red-500">{error}</div>}
         {activeView === "overview" && <OverviewView data={data} groupNameById={groupNameById} onViewChange={changeView} onOpenCapability={openCapability} onOpenGroup={openGroup} />}
         {activeView === "capabilities" && <CapabilitiesView data={data} groupNameById={groupNameById} keyword={keyword} groupFilter={groupFilter} statusFilter={statusFilter} onKeywordChange={setKeyword} onGroupFilterChange={setGroupFilter} onStatusFilterChange={setStatusFilter} onOpen={openCapability} />}

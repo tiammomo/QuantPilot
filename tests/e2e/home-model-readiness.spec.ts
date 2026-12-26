@@ -56,3 +56,27 @@ test('status failure clears prior availability and retry recovers without losing
   await expect(page.getByRole('button', { name: '重新检查模型' })).toHaveCount(0);
   await expect(page.getByLabel('量化分析需求')).toHaveValue('比较两只 ETF 的波动');
 });
+
+test('workspace keeps the title, controls and long project names within narrow and wide viewports', async ({ page }) => {
+  const title = '比较沪深 300 和中证 500 的波动率与最大回撤'.repeat(4);
+  await page.route('**/api/projects', route => route.fulfill({
+    json: { success: true, data: [{ id: 'layout-example', status: 'draft', name: title }] },
+  }));
+  await page.route('**/api/settings/cli-status', route => route.fulfill({ json: status([qwen]) }));
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: title })).toBeVisible();
+  const question = page.getByLabel('量化分析需求');
+  await question.fill('比较两只 ETF 的波动');
+  for (const width of [320, 768, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const brand = await page.getByText('QuantPilot', { exact: true }).boundingBox();
+    const navigation = await page.getByRole('button', { name: /打开 QuantPilot 产品导航/ }).boundingBox();
+    expect(brand!.x + brand!.width).toBeLessThanOrEqual(navigation!.x);
+    const form = await question.boundingBox();
+    expect(form!.x).toBeGreaterThanOrEqual(16);
+    expect(Math.abs(form!.x * 2 + form!.width - width)).toBeLessThan(3);
+    await expect(page.getByLabel('提交任务')).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  }
+  await expect(question).toHaveValue('比较两只 ETF 的波动');
+});

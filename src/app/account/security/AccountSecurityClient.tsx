@@ -94,7 +94,7 @@ export default function AccountSecurityClient({ required }: { required: boolean 
     <AccountPageShell
       title="密码与登录设备"
       subtitle={user?.email ? `管理密码与已登录设备 · ${user.email}` : '管理密码与已登录设备'}
-      contentClassName="max-w-4xl space-y-6"
+      contentClassName="space-y-6"
     >
       {(required || user?.mustChangePassword) ? (
         <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-700 dark:text-amber-300">

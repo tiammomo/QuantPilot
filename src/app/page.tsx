@@ -668,16 +668,16 @@ export default function HomePage() {
         key={project.id}
         type="button"
         onClick={() => openProject(project)}
-        className="group grid min-h-[4.75rem] w-full scroll-mb-24 grid-cols-[2rem_minmax(0,1fr)_auto_1rem] items-center gap-3 px-1 py-3.5 text-left transition-colors hover:bg-muted/25 focus-visible:bg-muted/30 md:grid-cols-[2.5rem_minmax(0,1fr)_6rem_7rem_6.5rem_5.5rem_1.25rem] md:gap-4"
+        className="group grid min-h-[4.75rem] w-full scroll-mb-24 grid-cols-[1.25rem_minmax(0,1fr)_auto_1rem] items-center gap-2 px-1 py-3.5 text-left transition-colors hover:bg-muted/25 focus-visible:bg-muted/30 lg:grid-cols-[2.5rem_minmax(0,1fr)_6rem_7rem_7rem_6rem_1.25rem] lg:gap-4"
       >
-        <span className="font-mono text-[11px] text-muted-foreground/60">{String(index + 1).padStart(2, "0")}</span>
+        <span className="font-mono text-xs text-muted-foreground">{String(index + 1).padStart(2, "0")}</span>
         <div className="min-w-0">
-          <h3 className="truncate text-sm font-bold transition-colors group-hover:text-primary">{title}</h3>
-          <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{detail}</p>
+          <h3 className="line-clamp-2 break-words text-sm font-semibold transition-colors group-hover:text-primary sm:text-base">{title}</h3>
+          <p className="mt-1 truncate text-[13px] leading-5 text-muted-foreground">{detail}</p>
         </div>
-        <span className="hidden text-[11px] font-semibold text-muted-foreground md:block">{getCapabilityShortName(project.capabilityId)}</span>
+        <span className="hidden text-sm font-medium text-muted-foreground lg:block">{getCapabilityShortName(project.capabilityId)}</span>
         <span className={cn(
-          "inline-flex items-center justify-end gap-1 whitespace-nowrap text-[10px] font-semibold md:justify-start md:text-[11px]",
+          "inline-flex items-center justify-end gap-1 whitespace-nowrap text-xs font-medium lg:justify-start lg:text-[13px]",
           status.tone === "amber" && "text-amber-700 dark:text-amber-400",
           status.tone === "red" && "text-red-700 dark:text-red-400",
           status.tone === "green" && "text-emerald-700 dark:text-emerald-400",
@@ -685,8 +685,8 @@ export default function HomePage() {
         )}>
           <StatusIcon className="h-3 w-3" />{status.label}
         </span>
-        <span className="hidden text-[11px] text-muted-foreground md:block">{formatTime(project.lastMessageAt || project.createdAt)}</span>
-        <span className="hidden text-[11px] font-semibold text-foreground transition-colors group-hover:text-primary md:block">{getProjectActionLabel(project)}</span>
+        <span className="hidden text-[13px] tabular-nums text-muted-foreground lg:block">{formatTime(project.lastMessageAt || project.createdAt)}</span>
+        <span className="hidden text-sm font-semibold text-foreground transition-colors group-hover:text-primary lg:block">{getProjectActionLabel(project)}</span>
         <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
       </button>
     );
@@ -694,9 +694,9 @@ export default function HomePage() {
 
   // --- Render ---
   return (
-    <div className="home-shell relative flex min-h-screen flex-col overflow-x-clip bg-background text-foreground">
-      <header className="platform-header sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between px-3 md:px-6">
-        <div className="flex min-w-0 items-center gap-2.5">
+    <div className="home-shell relative flex min-h-dvh flex-col overflow-x-clip text-foreground">
+      <header className="platform-header platform-inset sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
           <Image
             src="/quantpilot-mark.svg"
             alt=""
@@ -708,14 +708,14 @@ export default function HomePage() {
           <span className="text-base font-bold tracking-tight sm:text-lg">QuantPilot</span>
 
           <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label="首页导航">
-            <Button type="button" variant="ghost" size="sm" className="h-11 gap-2 rounded-none border-b-2 border-primary px-3 text-xs font-semibold text-foreground">
+            <Button type="button" variant="ghost" size="sm" aria-current="page" className="h-10 gap-2 rounded-lg bg-primary/10 px-3 text-sm font-semibold text-primary">
               <Home className="h-3.5 w-3.5" />首页
             </Button>
-            <Button type="button" variant="ghost" size="sm" onClick={() => setTaskDrawerOpen(true)} className="h-11 gap-2 rounded-none px-3 text-xs font-semibold text-muted-foreground">
+            <Button type="button" variant="ghost" size="sm" onClick={() => setTaskDrawerOpen(true)} className="h-11 gap-2 rounded-lg px-3 text-sm font-semibold text-muted-foreground">
               <FolderKanban className="h-3.5 w-3.5" />项目
               {projects.length > 0 ? <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px]">{projects.length}</span> : null}
             </Button>
-            <Button type="button" variant="ghost" size="sm" onClick={() => router.push("/research-reports")} className="h-11 gap-2 rounded-none px-3 text-xs font-semibold text-muted-foreground">
+            <Button type="button" variant="ghost" size="sm" onClick={() => router.push("/research-reports")} className="h-11 gap-2 rounded-lg px-3 text-sm font-semibold text-muted-foreground">
               <FileChartColumn className="h-3.5 w-3.5" />成果
             </Button>
             <PlatformSwitcher />
@@ -729,7 +729,7 @@ export default function HomePage() {
             <span className="sr-only">项目</span>
           </Button>
           <ThemeToggle compact />
-          <Button type="button" onClick={() => setShowGlobalSettings(true)} variant="ghost" size="icon" className="hidden h-11 w-11 rounded-lg sm:inline-flex lg:h-9 lg:w-9" aria-label="全局设置">
+          <Button type="button" onClick={() => setShowGlobalSettings(true)} variant="ghost" size="icon" className="h-11 w-10 rounded-lg lg:h-9 lg:w-9" aria-label="全局设置">
             <Settings className="h-4 w-4" />
           </Button>
           {user?.role === "admin" ? (
@@ -739,35 +739,13 @@ export default function HomePage() {
           ) : null}
           <Button type="button" onClick={() => router.push("/account/usage")} variant="ghost" className="hidden h-11 gap-2 rounded-lg px-2 sm:inline-flex lg:h-9" aria-label="打开我的账号">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-[10px] font-bold text-primary-foreground">{accountInitial || <UserRound className="h-3.5 w-3.5" />}</span>
-            <span className="hidden max-w-24 truncate text-xs font-semibold xl:inline">{accountName}</span>
+            <span className="hidden max-w-24 truncate text-sm font-semibold xl:inline">{accountName}</span>
           </Button>
         </div>
       </header>
 
-      <main className="platform-content flex-1 scroll-pb-24 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-4 md:px-6 md:pb-16 md:pt-5">
-        <div className="mx-auto w-full max-w-[116rem]">
-          <motion.section
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
-            className="flex flex-col gap-2 border-b border-border/60 pb-3 sm:flex-row sm:items-end sm:justify-between"
-          >
-            <div className="min-w-0">
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.08em] text-primary">
-                <Sparkles className="h-3.5 w-3.5" />量化研究工作台
-              </div>
-              <p className="mt-1 text-lg font-bold tracking-[-0.025em] sm:text-xl">{greeting}，{accountName}</p>
-              <p className="mt-0.5 text-xs leading-5 text-muted-foreground">从一个清晰的问题开始，在同一工作区完成取数、分析、验证与可视化。</p>
-            </div>
-            {projects.length > 0 ? (
-              <div className="hidden items-center gap-4 pb-0.5 text-[11px] text-muted-foreground sm:flex">
-                <span><strong className="mr-1 text-sm text-foreground">{projects.length}</strong>研究</span>
-                {runningProjects > 0 ? <span><strong className="mr-1 text-sm text-amber-700 dark:text-amber-400">{runningProjects}</strong>运行中</span> : null}
-                {readyProjects > 0 ? <span><strong className="mr-1 text-sm text-emerald-700 dark:text-emerald-400">{readyProjects}</strong>成果就绪</span> : null}
-              </div>
-            ) : null}
-          </motion.section>
-
+      <main className="platform-content platform-inset flex-1 scroll-pb-24 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-16">
+        <div>
           {attentionProject ? (
             <motion.button
               type="button"
@@ -786,53 +764,49 @@ export default function HomePage() {
             </motion.button>
           ) : null}
 
-          <section className="mt-2 sm:mt-3">
+          <section aria-labelledby="research-question">
             <motion.article
               id="task-input"
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.08, ease: "easeOut" }}
-              className="relative isolate overflow-hidden border-b border-border/55 py-6 sm:py-9"
+              transition={{ duration: 0.35, ease: "easeOut" }}
+              className="relative isolate scroll-mt-16"
             >
-              <div className="pointer-events-none absolute inset-0 -z-30 bg-[linear-gradient(145deg,hsl(var(--background)),hsl(var(--primary)/0.04)_52%,hsl(var(--background)))]" />
-              <div className="pointer-events-none absolute left-1/2 top-2 -z-20 h-64 w-[58rem] max-w-[94vw] -translate-x-1/2 rounded-full bg-primary/[0.075] blur-3xl" />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-8 -top-8 -z-10 h-48 w-40 opacity-[0.13] mix-blend-multiply [mask-image:radial-gradient(ellipse_at_62%_42%,black_32%,transparent_76%)] sm:-right-4 sm:-top-24 sm:h-[32rem] sm:w-[26rem] sm:opacity-[0.16] dark:opacity-[0.075] dark:mix-blend-screen"
-              >
+              <div aria-hidden="true" className="pointer-events-none absolute right-0 top-0 -z-10 hidden h-[16rem] w-[36%] overflow-hidden [mask-image:radial-gradient(ellipse_50%_60%_at_50%_51%,black_46%,transparent_100%)] sm:block dark:opacity-75">
                 <Image
                   src={homeAnimeResearcher}
                   alt=""
                   fill
-                  sizes="(max-width: 640px) 160px, 416px"
-                  className="object-cover object-top saturate-[1.02]"
+                  sizes="(max-width: 640px) 0px, (max-width: 1360px) 34vw, 440px"
+                  className="object-cover object-[50%_21%]"
                 />
               </div>
-
-              <div className="relative z-10">
-                <div className="text-center">
-                  <h1 className="text-[1.9rem] font-bold tracking-[-0.045em] sm:text-[2.45rem]">今天想研究什么？</h1>
-                  <p className="mx-auto mt-1.5 max-w-2xl text-xs leading-5 text-muted-foreground sm:text-sm">
-                    <span className="sm:hidden">说清标的、时间和目标。</span>
-                    <span className="hidden sm:inline">描述标的、时间范围和希望得到的结论，系统会自动补全取数、证据与验证步骤。</span>
+              <div className="pt-5 sm:pt-9 lg:pt-11">
+                <div className="sm:w-[65%]">
+                  <div className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground sm:text-sm">
+                    <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-primary">
+                      <Sparkles className="h-4 w-4" />量化研究工作台
+                    </span>
+                    <span className="h-3.5 w-px bg-border" />
+                    <span className="truncate">{greeting}，{accountName}</span>
+                  </div>
+                  <h1 id="research-question" className="mt-2 text-[clamp(1.625rem,3.1vw,2.625rem)] font-bold leading-tight tracking-tight">今天想研究什么？</h1>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground sm:text-[15px]">
+                    <span className="sm:hidden">输入标的、时间范围和研究目标。</span>
+                    <span className="hidden sm:inline">描述标的、时间范围和研究目标，系统会获取数据并核对证据。</span>
                   </p>
                   <Link
                     href="/skills"
-                    className="group mx-auto mt-3 inline-flex min-h-9 max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full border border-primary/20 bg-background/75 px-3.5 py-1.5 text-[11px] font-medium text-muted-foreground shadow-sm backdrop-blur-sm transition-colors hover:border-primary/45 hover:bg-primary/[0.055] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:text-xs"
+                    className="group mt-1 inline-flex min-h-10 items-center gap-2 rounded-md text-[13px] font-semibold text-primary hover:underline sm:text-sm"
                     aria-label="进入 Skills Market，发现更多研究能力"
                   >
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                      <Blocks className="h-3 w-3" />
-                    </span>
-                    <span className="truncate">
-                      <span className="font-semibold text-foreground">探索 Skills Market</span>
-                      <span className="hidden sm:inline">，发现更多分析模板与数据工具</span>
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
+                    <Blocks className="h-4 w-4" />
+                    探索 Skills Market
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                   </Link>
                 </div>
 
-                <div role="tablist" aria-label="研究类型" className="mx-auto mt-3 flex max-w-full snap-x snap-mandatory justify-start gap-3 overflow-x-auto overscroll-x-contain px-1 [scrollbar-width:none] sm:justify-center [&::-webkit-scrollbar]:hidden">
+                <div role="tablist" aria-label="研究类型" className="mt-1 grid grid-cols-4 sm:mt-4 sm:flex sm:gap-5">
                   {readyCapabilities.slice(0, 4).map((capability, index) => (
                     <button
                       key={capability.id}
@@ -843,7 +817,7 @@ export default function HomePage() {
                       onClick={() => handleCapabilityCardClick(capability.id)}
                       onKeyDown={(event) => handleCapabilityKeyDown(event, index)}
                       className={cn(
-                        "min-h-11 shrink-0 snap-start border-b-2 px-2 py-2.5 text-xs font-semibold transition-colors",
+                        "min-h-11 border-b-2 py-2 text-[13px] font-semibold transition-colors min-[360px]:text-sm sm:px-2 sm:text-[15px]",
                         selectedCapability === capability.id
                           ? "border-primary text-primary"
                           : "border-transparent text-muted-foreground hover:border-border hover:text-foreground"
@@ -854,7 +828,7 @@ export default function HomePage() {
                   ))}
                 </div>
 
-                <div className="mx-auto mt-2.5 w-full max-w-[70rem]">
+                <div className="mt-2 w-full">
                   <ModelReadinessNotice
                     status={cliStatus[selectedAssistant]}
                     model={selectedModel}
@@ -886,22 +860,22 @@ export default function HomePage() {
                     <RefreshCcw className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" />{creationStep}
                   </p>
                 ) : normalizedPrompt ? (
-                  <div aria-live="polite" className="mx-auto mt-2.5 flex max-w-[70rem] flex-wrap items-center justify-center gap-1.5 text-[11px]">
-                    <span className="mr-1 inline-flex items-center gap-1 font-semibold text-muted-foreground"><Sparkles className="h-3 w-3 text-primary" />提交后由所选大模型解析</span>
-                    <span className="inline-flex min-h-7 items-center rounded-full border border-border/70 bg-background/75 px-2.5 text-foreground">标的原文保真</span>
-                    <span className="inline-flex min-h-7 items-center rounded-full border border-border/70 bg-background/75 px-2.5 text-foreground">Resolver 校验证券代码</span>
+                  <div aria-live="polite" className="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
+                    <span className="mr-1 inline-flex items-center gap-1 font-semibold text-muted-foreground"><Sparkles className="h-3 w-3 text-primary" />所选模型将解析问题</span>
+                    <span className="inline-flex min-h-7 items-center rounded-full border border-border/70 bg-background/75 px-2.5 text-foreground">保留标的原文</span>
+                    <span className="inline-flex min-h-7 items-center rounded-full border border-border/70 bg-background/75 px-2.5 text-foreground">校验证券代码</span>
                     <span className="inline-flex min-h-7 items-center gap-1 rounded-full border border-border/70 bg-background/75 px-2.5 text-foreground">{outputMode === "act" ? <LayoutDashboard className="h-3 w-3 text-primary" /> : <MessageSquare className="h-3 w-3 text-primary" />}{questionOutputLabel(outputMode)}</span>
                   </div>
                 ) : null}
 
-                <div className="mx-auto mt-3 flex max-w-full snap-x snap-mandatory items-center justify-start gap-3 overflow-x-auto overscroll-x-contain pb-1 [scrollbar-width:none] sm:justify-center [&::-webkit-scrollbar]:hidden">
-                  <span className="shrink-0 text-[11px] font-semibold text-muted-foreground">试试</span>
+                <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 sm:mt-4">
+                  <span className="mr-1 text-[13px] font-semibold text-muted-foreground sm:text-sm">试试</span>
                   {RESEARCH_STARTERS.map((starter) => (
                     <button
                       key={starter.label}
                       type="button"
                       onClick={() => handleStarterClick(starter)}
-                      className="min-h-11 shrink-0 snap-start border-b border-border px-1 py-2 text-[11px] text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                      className="min-h-11 rounded-lg border border-border bg-card px-3 py-2 text-[13px] font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary sm:text-sm"
                     >
                       {starter.label}
                     </button>
@@ -927,10 +901,10 @@ export default function HomePage() {
               className="mt-5"
             >
               <div className="flex items-end justify-between gap-3">
-                <div><h2 className="text-lg font-bold tracking-tight">最近成果</h2><p className="mt-0.5 text-xs text-muted-foreground">直接查看已经完成的数据、证据与可视化结论。</p></div>
-                <Button type="button" variant="ghost" size="sm" onClick={() => router.push("/research-reports")} className="min-h-11 gap-1 rounded-none border-b border-border px-1 text-xs">成果中心<ChevronRight className="h-3.5 w-3.5" /></Button>
+                <div><h2 className="text-lg font-bold tracking-tight sm:text-xl">最近成果</h2><p className="mt-1 text-sm leading-6 text-muted-foreground">直接查看已经完成的数据、证据与可视化结论。</p></div>
+                <Button type="button" variant="ghost" size="sm" onClick={() => router.push("/research-reports")} className="min-h-11 gap-1 px-2 text-sm text-muted-foreground">成果中心<ChevronRight className="h-3.5 w-3.5" /></Button>
               </div>
-              <div className="mt-2 divide-y divide-border border-y border-border/70">{recentResults.map(renderProjectRow)}</div>
+              <div className="mt-3 divide-y divide-border rounded-xl border border-border bg-card px-2 sm:px-4">{recentResults.map(renderProjectRow)}</div>
             </motion.section>
           ) : null}
 
@@ -939,38 +913,44 @@ export default function HomePage() {
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.18, ease: "easeOut" }}
-            className="mt-5 sm:mt-6"
+            className="mt-7 sm:mt-8"
           >
             <div className="flex items-end justify-between gap-3">
               <div>
-                <h2 className="text-lg font-bold tracking-tight">继续研究</h2>
-                <p className="mt-0.5 text-xs text-muted-foreground">草稿、运行中与需要处理的任务会优先出现在这里。</p>
+                <h2 className="text-lg font-bold tracking-tight sm:text-xl">继续研究</h2>
+                {projects.length > 0 ? (
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] tabular-nums text-muted-foreground">
+                    <span><strong className="mr-1 text-sm text-foreground">{projects.length}</strong>研究</span>
+                    {runningProjects > 0 ? <span><strong className="mr-1 text-sm text-amber-700 dark:text-amber-400">{runningProjects}</strong>运行中</span> : null}
+                    {readyProjects > 0 ? <span><strong className="mr-1 text-sm text-emerald-700 dark:text-emerald-400">{readyProjects}</strong>成果就绪</span> : null}
+                  </div>
+                ) : null}
               </div>
-              <Button type="button" variant="ghost" size="sm" onClick={() => setTaskDrawerOpen(true)} className="min-h-11 gap-1 rounded-none border-b border-border px-1 text-xs">
+              <Button type="button" variant="ghost" size="sm" onClick={() => setTaskDrawerOpen(true)} className="min-h-11 gap-1 px-2 text-sm text-muted-foreground">
                 查看全部 {projects.length > 0 ? `(${projects.length})` : ""}<ChevronRight className="h-3.5 w-3.5" />
               </Button>
             </div>
 
             {projectsLoading ? (
-              <div role="status" aria-live="polite" aria-label="正在加载最近研究" className="mt-2 divide-y divide-border border-y border-border/70">
+              <div role="status" aria-live="polite" aria-label="正在加载最近研究" className="mt-3 divide-y divide-border rounded-xl border border-border bg-card px-2 sm:px-4">
                 {[0, 1, 2].map((item) => <div key={item} className="h-[4.75rem] animate-pulse bg-muted/35 motion-reduce:animate-none" />)}
               </div>
             ) : recentProjects.length > 0 ? (
-              <div className="mt-2 divide-y divide-border border-y border-border/70">{recentProjects.map(renderProjectRow)}</div>
+              <div className="mt-3 divide-y divide-border rounded-xl border border-border bg-card px-2 sm:px-4">{recentProjects.map(renderProjectRow)}</div>
             ) : recentResults.length > 0 ? (
               <div className="mt-2 border-y border-dashed border-border py-5 text-center text-xs text-muted-foreground">当前没有待继续的研究，最近成果可直接查看。</div>
             ) : (
-              <div className="mt-2 border-y border-dashed border-border py-6 text-center"><p className="text-sm font-semibold">从上面的示例开始第一项研究</p><p className="mt-1 text-xs text-muted-foreground">系统会保留问题、数据来源、分析过程和最终成果。</p></div>
+              <div className="mt-3 rounded-xl border border-dashed border-input bg-card/75 p-5 text-center sm:p-7"><p className="text-base font-semibold">从上面的示例开始第一项研究</p><p className="mt-1 text-sm leading-6 text-muted-foreground">系统会保留问题、数据来源、分析过程和最终成果。</p></div>
             )}
           </motion.section>
         </div>
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 grid h-[calc(4rem+env(safe-area-inset-bottom))] grid-cols-4 border-t border-border/80 bg-background/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden" aria-label="移动端首页导航">
-        <button type="button" aria-current="page" className="flex min-h-11 flex-col items-center justify-center gap-0.5 border-t-2 border-primary text-[10px] font-semibold text-primary"><Home className="h-4 w-4" />首页</button>
-        <button type="button" onClick={() => setTaskDrawerOpen(true)} className="flex min-h-11 flex-col items-center justify-center gap-0.5 border-t-2 border-transparent text-[10px] font-semibold text-muted-foreground"><FolderKanban className="h-4 w-4" />项目</button>
-        <button type="button" onClick={() => router.push("/research-reports")} className="flex min-h-11 flex-col items-center justify-center gap-0.5 border-t-2 border-transparent text-[10px] font-semibold text-muted-foreground"><FileChartColumn className="h-4 w-4" />成果</button>
-        <button type="button" onClick={() => router.push("/account/usage")} className="flex min-h-11 flex-col items-center justify-center gap-0.5 border-t-2 border-transparent text-[10px] font-semibold text-muted-foreground"><UserRound className="h-4 w-4" />我的</button>
+        <button type="button" aria-current="page" className="flex min-h-11 flex-col items-center justify-center gap-0.5 border-t-2 border-primary text-xs font-semibold text-primary"><Home className="h-4 w-4" />首页</button>
+        <button type="button" onClick={() => setTaskDrawerOpen(true)} className="flex min-h-11 flex-col items-center justify-center gap-0.5 border-t-2 border-transparent text-xs font-semibold text-muted-foreground"><FolderKanban className="h-4 w-4" />项目</button>
+        <button type="button" onClick={() => router.push("/research-reports")} className="flex min-h-11 flex-col items-center justify-center gap-0.5 border-t-2 border-transparent text-xs font-semibold text-muted-foreground"><FileChartColumn className="h-4 w-4" />成果</button>
+        <button type="button" onClick={() => router.push("/account/usage")} className="flex min-h-11 flex-col items-center justify-center gap-0.5 border-t-2 border-transparent text-xs font-semibold text-muted-foreground"><UserRound className="h-4 w-4" />我的</button>
       </nav>
 
       {/* Task drawer */}

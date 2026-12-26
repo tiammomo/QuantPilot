@@ -33,7 +33,7 @@ const INSTALLATION: Record<SkillInstallationState, string> = {
   unverified: "无法核验",
 };
 const selectClass =
-  "h-10 min-w-0 rounded-lg border border-input bg-background px-3 text-sm";
+  "h-10 min-w-0 max-w-full rounded-lg border border-input bg-background px-3 text-sm";
 type Project = { id: string; name: string };
 
 async function fetchData<T>(url: string, signal: AbortSignal): Promise<T> {
@@ -144,7 +144,7 @@ export function SkillsMarket({
 
   return (
     <main className="platform-content flex-1 overflow-y-auto">
-      <div className="mx-auto max-w-6xl space-y-6 px-4 py-7 sm:px-8">
+      <div className="platform-inset space-y-6 py-5 sm:py-7">
         <section className="rounded-2xl border bg-card p-6">
           <p className="flex items-center gap-2 text-sm font-medium text-primary">
             <ShieldCheck className="h-4 w-4" />

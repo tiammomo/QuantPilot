@@ -13,12 +13,12 @@
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-    --primary: 10 68% 55%;
+    --primary: 9 65% 44%;
     --primary-foreground: 0 0% 98%;
     --secondary: 214 32% 95%;
     --secondary-foreground: 222 47% 11%;
     --muted: 214 28% 95%;
-    --muted-foreground: 215 16% 44%;
+    --muted-foreground: 215 18% 39%;
     --accent: 10 60% 96%;
     --accent-foreground: 10 60% 36%;
     --destructive: 0 84.2% 60.2%;
@@ -41,12 +41,12 @@
     --card-foreground: 210 40% 95%;
     --popover: 222 25% 10%;
     --popover-foreground: 210 40% 95%;
-    --primary: 10 76% 62%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 10 89% 71%;
+    --primary-foreground: 222 30% 7%;
     --secondary: 217 25% 15%;
     --secondary-foreground: 210 40% 80%;
     --muted: 217 20% 14%;
-    --muted-foreground: 217 15% 55%;
+    --muted-foreground: 216 17% 69%;
     --accent: 10 28% 17%;
     --accent-foreground: 210 40% 95%;
     --destructive: 0 62% 50%;
@@ -72,7 +72,7 @@
   }
 
   body {
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', 'Inter', system-ui, Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', 'Inter', system-ui, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-feature-settings: 'liga' 1, 'calt' 1;
@@ -172,6 +172,21 @@
 }
 
 @layer components {
+  /* Keep full-bleed bars and their content aligned, including on ultrawide displays. */
+  .platform-inset {
+    min-width: 0;
+    padding-inline: max(clamp(1rem, 3.75vw, 4rem), (100% - var(--content-width, 94rem)) / 2);
+  }
+
+  .platform-content :where(table) {
+    font-variant-numeric: tabular-nums;
+    line-height: 1.55;
+  }
+
+  .platform-content :where(th, td) {
+    vertical-align: middle;
+  }
+
   .platform-shell {
     position: relative;
     min-height: 100dvh;
@@ -188,22 +203,9 @@
     isolation: isolate;
     overflow: hidden;
     border-bottom: 1px solid hsl(var(--border) / 0.8);
-    background: hsl(var(--background) / 0.82);
-    box-shadow: 0 1px 0 hsl(0 0% 100% / 0.72);
+    background: hsl(var(--card) / 0.93);
+    box-shadow: 0 2px 12px hsl(var(--shadow-color) / 0.03);
     backdrop-filter: blur(20px) saturate(140%);
-  }
-
-  .platform-header::after {
-    position: absolute;
-    z-index: -1;
-    right: -4rem;
-    bottom: -6rem;
-    width: 18rem;
-    height: 12rem;
-    border-radius: 9999px;
-    background: hsl(var(--primary) / 0.08);
-    filter: blur(40px);
-    content: '';
   }
 
   .platform-content {
@@ -235,17 +237,11 @@
     display: none;
   }
 
-  .home-shell::before {
-    position: absolute;
-    top: 4rem;
-    left: 50%;
-    width: min(86vw, 68rem);
-    height: 28rem;
-    transform: translateX(-50%);
-    border-radius: 50%;
-    background: radial-gradient(ellipse, hsl(var(--primary) / 0.09), transparent 68%);
-    pointer-events: none;
-    content: '';
+  .home-shell {
+    --content-width: 76rem;
+    background:
+      radial-gradient(ellipse at 78% 0%, hsl(var(--primary) / 0.08), transparent 38rem),
+      hsl(var(--background));
   }
 
   .chat-workspace {

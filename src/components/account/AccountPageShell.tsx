@@ -44,7 +44,10 @@ export function AccountPageShell({
       : 'usage';
 
   return (
-    <div className="platform-shell min-h-dvh">
+    <div className={cn(
+      'platform-shell min-h-dvh',
+      activeId === 'security' ? '[--content-width:56rem]' : activeId === 'memory' ? '[--content-width:64rem]' : '[--content-width:76rem]',
+    )}>
       <PageHeader
         compactOnMobile
         title={title}
@@ -73,7 +76,7 @@ export function AccountPageShell({
         aria-labelledby={subNavTabId(activeId)}
         tabIndex={0}
         className={cn(
-          'platform-content mx-auto w-full px-4 py-6 sm:px-6 sm:py-8',
+          'platform-content platform-inset py-6 sm:py-8',
           contentClassName,
         )}
       >

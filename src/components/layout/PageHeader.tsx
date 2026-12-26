@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import Image from "next/image"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 import { AuthUserMenu } from "@/components/auth/AuthUserMenu"
@@ -35,10 +36,10 @@ function PageHeader({
   return (
     <header className={cn("platform-header", className)}>
       <div className={cn(
-        "flex min-h-[4.5rem] w-full items-stretch justify-between gap-3 px-4 py-3 lg:flex-row lg:items-center lg:px-6",
+        "platform-inset flex min-h-16 w-full items-stretch justify-between gap-2 py-2.5 sm:min-h-[4.75rem] sm:gap-3 md:flex-row md:items-center",
         compactOnMobile ? "flex-row items-center" : "flex-col",
       )}>
-        <div className="flex min-w-0 flex-1 items-center gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-3">
           {backHref !== false && (
             <Button variant="ghost" size="icon" asChild className="shrink-0">
               <Link href={backHref} aria-label={backHref === "/" ? "返回研究工作台" : "返回上一页"}>
@@ -46,22 +47,17 @@ function PageHeader({
               </Link>
             </Button>
           )}
-          <div className={cn(
-            "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#ee6b4d] to-[#d84d35] text-sm font-bold text-white shadow-[0_8px_20px_-10px_rgba(224,83,57,0.8)]",
-            compactOnMobile && "max-[479px]:hidden",
-          )}>
-            <span aria-hidden="true">Q</span>
-          </div>
+          <Image src="/quantpilot-mark.svg" width={40} height={40} alt="" className="hidden shrink-0 sm:block" />
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className={cn("truncate text-xl font-bold tracking-tight text-foreground", compactOnMobile && "max-[479px]:text-lg")}>
+              <h1 className="text-base font-bold tracking-tight text-foreground min-[480px]:text-xl">
                 {title}
               </h1>
               {badge && <span className={cn("shrink-0", compactOnMobile && "max-[639px]:hidden")}>{badge}</span>}
             </div>
             {subtitle && (
               <p className={cn(
-                "mt-0.5 max-w-[70vw] truncate text-xs text-muted-foreground",
+                "mt-0.5 line-clamp-2 break-words text-[13px] leading-5 text-muted-foreground sm:text-sm",
                 compactOnMobile && "max-[639px]:hidden",
               )}>{subtitle}</p>
             )}
@@ -70,7 +66,7 @@ function PageHeader({
         <div className={cn("flex flex-wrap items-center gap-1.5 sm:gap-2 lg:justify-end", compactOnMobile && "shrink-0 flex-nowrap")}>
           {children}
           <PlatformSwitcher />
-          <div className="max-[359px]:hidden">
+          <div className={cn(compactOnMobile && "max-[359px]:hidden")}>
             <ThemeToggle compact />
           </div>
           {showAccount ? <AuthUserMenu variant="header" /> : null}

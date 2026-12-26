@@ -107,8 +107,8 @@ export default function AdminUsersClient({ currentUserId }: { currentUserId: str
   }
 
   return (
-    <main className="min-h-screen bg-muted/25 px-4 py-8 sm:px-6">
-      <div className="mx-auto max-w-7xl space-y-6">
+    <main className="platform-inset min-h-screen bg-muted/25 py-6 sm:py-8">
+      <div className="space-y-6">
         <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div><p className="text-sm font-medium text-primary">平台治理</p><h1 className="mt-1 text-3xl font-bold tracking-tight">用户管理</h1><p className="mt-2 text-sm text-muted-foreground">创建、停用、授权并撤销用户会话。</p></div>
           <Button variant="outline" onClick={() => loadUsers(query)}><RefreshCw className="h-4 w-4" />刷新</Button>

@@ -209,9 +209,9 @@ export default function PersonalMemoryClient() {
     <AccountPageShell
       title="用户记忆"
       subtitle="决定外部记忆是否可以影响未来的 QuantPilot 任务，并查看当前保存的偏好。"
-      contentClassName="max-w-5xl space-y-6"
+      contentClassName="space-y-6"
       actions={(
-        <Button variant="outline" size="sm" disabled={loading} onClick={() => void load()}>
+        <Button aria-label="刷新用户记忆" variant="outline" size="sm" disabled={loading} onClick={() => void load()}>
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           <span className="hidden sm:inline">刷新</span>
         </Button>

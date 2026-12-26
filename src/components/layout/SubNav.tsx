@@ -55,7 +55,7 @@ function SubNav({ items, activeId, onChange, actions, compactOnMobile = false, a
   return (
     <nav
       className={cn(
-        "sticky top-0 z-30 flex items-center gap-2 border-b border-border/75 bg-background/82 px-4 shadow-[0_8px_24px_-24px_hsl(var(--foreground)/0.45)] backdrop-blur-xl lg:px-6",
+        "sticky top-0 z-30 flex items-center gap-2 border-b border-border/75 platform-inset bg-card/95 shadow-[0_8px_24px_-24px_hsl(var(--foreground)/0.45)] backdrop-blur-xl",
         className
       )}
     >
@@ -96,7 +96,7 @@ function SubNav({ items, activeId, onChange, actions, compactOnMobile = false, a
                 }
               }}
               className={cn(
-                "relative flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-all",
+                "relative flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-all",
                 compactOnMobile && !isActive && "max-[639px]:gap-0 max-[639px]:px-2.5",
                 isActive && !isDisabled
                   ? "bg-primary/10 text-primary shadow-sm ring-1 ring-primary/15"

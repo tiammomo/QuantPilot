@@ -215,7 +215,7 @@ export default function AccountUsageClient() {
     <AccountPageShell
       title="用量与配额"
       subtitle="查看当前有效权限、执行中预留和各统计窗口的剩余额度。"
-      contentClassName="max-w-7xl space-y-10"
+      contentClassName="space-y-10"
       actions={(
         <Button
           aria-label="刷新用量与配额"
